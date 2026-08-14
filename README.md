@@ -57,13 +57,11 @@
 
 1. 打开 [极光推送官网](https://www.jiguang.cn) → 注册/登录
 2. 进入 **开发者中心 → 创建应用**
-3. 应用名称随意（如 LazyDing），**包名必须填写 `com.gxy.bingtalk`**
-4. 创建成功后进入应用详情，记下两个值：
-   - **AppKey**（形如 `8f7e6d5c4b3a291887766554`）
-   - **Master Secret**（形如 `a1b2c3d4e5f6a7b8c9d0e1f2`，点"显示"查看）
-5. 在左侧找到 **"推送设置"**，确认包名 `com.gxy.bingtalk` 已添加
+3. 应用名称随意（如 LazyDing）；**包名填你准备使用的包名**（本仓库默认 `com.gxy.bingtalk`，如果你改了代码里的 `applicationId`，这里填你改后的包名，两者保持一致即可）
+4. 创建成功后进入应用详情，记录 **AppKey** 和 **Master Secret** 两个值（后续配置时用）
+5. 在左侧找到 **"推送设置"**，确认你的包名已添加
 
-> 💡 这两个值就是应用的"身份证"，AppKey 在客户端、Master Secret 在服务端，都要用到。
+> 💡 包名可以随时换（这正是本项目规避封禁的原理）：改 `app/build.gradle` 的 `applicationId` → 极光后台重新创建应用 → 更新本地 `keystore.properties` 的凭证即可，无需改代码逻辑。
 
 ### 第二步：一键配置并打包（推荐用 AI）
 
@@ -73,15 +71,21 @@
 1. 在项目根目录创建 `keystore.properties`（模板见下）
 2. 执行 `./gradlew assembleRelease`，APK 生成在 `app/build/outputs/apk/release/app-release.apk`
 
-`keystore.properties` 模板（把尖括号内容换成你的值）：
+`keystore.properties` 模板（把尖括号内容换成第一步申请到的值）：
 
 ```properties
-storeFile=../sxwdsoft.jks
-storePassword=<你的签名密码>
-keyAlias=sxwdsoft
-keyPassword=<你的签名密码>
+# 极光推送凭证（必填）
+appKey=<第一步申请到的 AppKey>
 masterSecret=<第一步申请到的 Master Secret>
+
+# 签名信息（可选，不填则使用 debug 签名，安装不受影响；正式发布建议配置自己的签名）
+# storeFile=<你的签名文件路径>
+# storePassword=<签名密码>
+# keyAlias=<别名>
+# keyPassword=<签名密码>
 ```
+
+> 🔒 该文件已被 .gitignore 排除，不会进入仓库，凭证不会公开。
 
 ### 第三步：安装到两台手机
 
@@ -124,29 +128,24 @@ masterSecret=<第一步申请到的 Master Secret>
 
 请按以下步骤执行：
 
-1. **收集配置信息**：先向用户询问以下 4 个值（用户不提供就用空值占位）：
-   - 极光推送 AppKey（用于替换 app/build.gradle 中 manifestPlaceholders 的 JPUSH_APPKEY 值）
-   - 极光推送 Master Secret（用于 keystore.properties）
-   - 签名密码（用于 keystore.properties 的 storePassword 和 keyPassword）
-   - 签名文件路径（默认 ../sxwdsoft.jks，若用户有 .jks 签名文件则使用其路径；没有则提示用户可先跳过签名密码，改用 debug 构建）
+1. **收集配置信息**：向用户询问以下 2 个值（用户不提供就用空字符串占位）：
+   - 极光推送 AppKey
+   - 极光推送 Master Secret
+   （都来自用户在极光推送后台创建的应用，包名须与 app/build.gradle 的 applicationId 一致）
 
-2. **写入配置**：在项目根目录创建 keystore.properties（该文件已被 .gitignore 排除，不会提交）：
-   storeFile=<签名文件路径>
-   storePassword=<签名密码>
-   keyAlias=sxwdsoft
-   keyPassword=<签名密码>
-   masterSecret=<极光 Master Secret>
+2. **写入配置**：在项目根目录创建 keystore.properties（该文件已被 .gitignore 排除，不会提交），内容如下：
+   appKey=<用户提供的 AppKey>
+   masterSecret=<用户提供的 Master Secret>
+   （签名信息无需配置，项目默认自动处理：存在签名配置则正式签名，否则使用 debug 签名，APK 均可直接安装）
 
-3. **更新 AppKey**：把 app/build.gradle 中 JPUSH_APPKEY 的值替换为用户的 AppKey。
-
-4. **准备构建环境**（仅缺时才做）：
+3. **准备构建环境**（仅缺时才做）：
    - 需要 JDK 17+（推荐 21）；Android SDK 需含 platforms;android-33 与 build-tools 33.0.2+
    - 若 Gradle 8.6 发行版从 services.gradle.org 下载失败（国内网络），从 https://mirrors.cloud.tencent.com/gradle/gradle-8.6-all.zip 下载后放入 ~/.gradle/wrapper/dists/gradle-8.6-all/<hash>/ 目录
    - 项目 gradle.properties 已配置 JDK 21 所需的 --add-opens 参数，无需修改
 
-5. **构建**：执行 ./gradlew assembleRelease --no-daemon，直到 BUILD SUCCESSFUL。
+4. **构建**：执行 ./gradlew assembleRelease --no-daemon，直到 BUILD SUCCESSFUL。
 
-6. **交付**：输出 APK 绝对路径（应为 app/build/outputs/apk/release/app-release.apk），并打印"打卡机配置清单"（通知权限/通知栏监听/无障碍/后台弹出界面/电池白名单/取消锁屏/QQ邮箱授权码/钉钉极速打卡），提示用户逐项完成。
+5. **交付**：输出 APK 绝对路径（应为 app/build/outputs/apk/release/app-release.apk），并打印"打卡机配置清单"（通知权限/通知栏监听/无障碍/后台弹出界面/电池白名单/取消锁屏/QQ邮箱授权码/钉钉极速打卡），提示用户逐项完成。
 
 要求：构建失败时先看报错修复再重试，不要跳过；过程中任何一步需要用户提供信息，停下来询问。
 ````
@@ -184,5 +183,6 @@ masterSecret=<第一步申请到的 Master Secret>
 
 ## 安全说明
 
-- 极光 **Master Secret** 与签名密码存放在本机 `keystore.properties`（已被 .gitignore 排除），**不会**随源码公开，请勿将这两个值提交到仓库或发给他人
+- 极光推送凭证（AppKey / Master Secret）存放在本机 `keystore.properties`（已被 .gitignore 排除），**不会**随源码公开，请勿提交到仓库或发给他人
+- 签名信息为可选项，默认使用 debug 签名即可安装使用；正式发布请配置自己的签名文件
 - 邮箱授权码等同你的邮箱密码，仅填写在应用内"邮件配置"，勿泄露

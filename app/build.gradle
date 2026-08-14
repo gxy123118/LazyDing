@@ -27,7 +27,7 @@ android {
 
         manifestPlaceholders = [
                 JPUSH_PKGNAME : applicationId,
-                JPUSH_APPKEY : "8856b27425ac780a37c22b61", //JPush 上注册的包名对应的 Appkey.
+                JPUSH_APPKEY : (keystoreProperties['appKey'] ?: ""), //JPush AppKey，从本机 keystore.properties 注入，不随代码公开
                 JPUSH_CHANNEL : "jpush", //暂时填写默认值即可.
                 VERSION_NAME : versionName,
                 CHANNEL : 'self',
@@ -42,8 +42,9 @@ android {
                 VIVO_APPKEY : "vivo的APPKEY",
                 VIVO_APPID : "vivo的APPID"
         ]
-        //极光推送服务端密钥（REST API 鉴权），从本机 keystore.properties 注入，不随代码公开
+        //极光推送凭证（REST API 鉴权 + 客户端 AppKey），从本机 keystore.properties 注入，不随代码公开
         buildConfigField "String", "JPUSH_MASTER_SECRET", "\"${keystoreProperties['masterSecret'] ?: ''}\""
+        buildConfigField "String", "JPUSH_APPKEY", "\"${keystoreProperties['appKey'] ?: ''}\""
     }
 
     signingConfigs {
@@ -61,7 +62,8 @@ android {
             // 启用资源压缩，需配合 minifyEnabled=true 使用
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.sign
+            //已配置签名信息则使用正式签名，否则回退 debug 签名（保证无签名文件也能直接构建安装）
+            signingConfig keystoreProperties['storePassword'] ? signingConfigs.sign : signingConfigs.debug
         }
         debug {
             debuggable true

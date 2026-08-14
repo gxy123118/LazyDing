@@ -8,8 +8,8 @@ import okhttp3.Response
 import java.io.IOException
 
 object AuthInterceptor : Interceptor {
-    private const val appKey = "8856b27425ac780a37c22b61"
-    //masterSecret 通过 BuildConfig 注入，来源于本机 keystore.properties，不随代码公开
+    //极光推送凭证通过 BuildConfig 注入，来源于本机 keystore.properties，不随代码公开
+    private val appKey = BuildConfig.JPUSH_APPKEY
     private val masterSecret = BuildConfig.JPUSH_MASTER_SECRET
     private val authString = "$appKey:$masterSecret"
 
