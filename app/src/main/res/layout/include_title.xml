@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="46dp"
-    android:background="@color/colorAppThemeLight">
+    android:layout_height="56dp"
+    android:background="@color/colorPrimary"
+    android:elevation="4dp">
 
     <ImageView
         android:id="@+id/titleLeftView"
         style="@style/leftImageStyle"
-        android:background="@mipmap/right" />
+        android:contentDescription="返回"
+        android:src="@mipmap/right" />
 
     <TextView
         android:id="@+id/titleView"
@@ -18,11 +20,13 @@
         android:singleLine="true"
         android:text="这是标题"
         android:textColor="@color/white"
-        android:textSize="18sp" />
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <ImageView
         android:id="@+id/titleRightView"
         style="@style/rightImageStyle"
-        android:background="@mipmap/right"
+        android:contentDescription="操作"
+        android:src="@mipmap/right"
         android:visibility="visible" />
 </RelativeLayout>

@@ -8,18 +8,21 @@
         android:id="@+id/llContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/colorBackground"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/titleView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/colorAppThemeLight"
+            android:background="@color/white"
+            android:elevation="2dp"
             android:gravity="center"
-            android:paddingVertical="10dp"
+            android:paddingVertical="14dp"
             android:text="@string/app_name"
-            android:textColor="@color/white"
-            android:textSize="18sp" />
+            android:textColor="@color/colorPrimary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/mViewPager"
@@ -31,9 +34,11 @@
             android:id="@+id/bottomNavigation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#FFFFFF"
+            android:background="@color/white"
+            android:elevation="8dp"
             app:itemIconTint="@drawable/bottom_text_color"
             app:itemTextColor="@drawable/bottom_text_color"
+            app:labelVisibilityMode="labeled"
             app:menu="@menu/bottom_nav_menu" />
     </LinearLayout>
     <androidx.fragment.app.FragmentContainerView
@@ -41,4 +46,3 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
-

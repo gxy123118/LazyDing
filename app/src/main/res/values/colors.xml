@@ -1,18 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3F51B5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
+    <!-- 主色板（Material Design 3 风格，蓝色系） -->
+    <color name="colorPrimary">#1E88E5</color>
+    <color name="colorPrimaryDark">#1565C0</color>
+    <color name="colorAccent">#26C6DA</color>
+
+    <!-- 通用色 -->
     <color name="white">#FFFFFF</color>
     <color name="gray">#CCCCCC</color>
     <color name="colorAppTheme">#0D0D0D</color>
     <color name="colorListItem">#171717</color>
     <color name="colorText">#333333</color>
     <color name="colorLine">#313131</color>
-    <color name="colorAppThemeLight">#0094FF</color>
-    <color name="iOSGreen">#4DDC64</color>
-    <color name="sky">#0094FF</color>
-    <color name="orange">#ffa500</color>
-    <color name="cyan">#00ffff</color>
-    <color name="weChatGreen">#32cd32</color>
+
+    <!-- 应用主题色（跟随主色） -->
+    <color name="colorAppThemeLight">#1E88E5</color>
+    <color name="sky">#1E88E5</color>
+
+    <!-- 背景与辅助色 -->
+    <color name="colorBackground">#F5F7FA</color>
+    <color name="colorCardBg">#FFFFFF</color>
+    <color name="colorTextSecondary">#888888</color>
+    <color name="colorDivider">#E8ECF4</color>
+
+    <!-- 语义色 -->
+    <color name="colorSuccess">#34C759</color>
+    <color name="colorWarning">#FF9500</color>
+    <color name="colorDanger">#FF3B30</color>
+
+    <!-- 兼容旧引用（统一为主色系，避免彩虹配色） -->
+    <color name="iOSGreen">#1E88E5</color>
+    <color name="orange">#FF9500</color>
+    <color name="cyan">#1E88E5</color>
+    <color name="weChatGreen">#1E88E5</color>
 </resources>
