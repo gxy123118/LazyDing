@@ -57,11 +57,16 @@
 
 1. 打开 [极光推送官网](https://www.jiguang.cn) → 注册/登录
 2. 进入 **开发者中心 → 创建应用**
-3. 应用名称随意（如 LazyDing）；**包名填你准备使用的包名**（本仓库默认 `com.gxy.bingtalk`，如果你改了代码里的 `applicationId`，这里填你改后的包名，两者保持一致即可）
+3. 应用名称随意（如 LazyDing）；**包名用你自己定义的包名**（形如 `com.yourname.lazyding`）
 4. 创建成功后进入应用详情，记录 **AppKey** 和 **Master Secret** 两个值（后续配置时用）
 5. 在左侧找到 **"推送设置"**，确认你的包名已添加
 
-> 💡 包名可以随时换（这正是本项目规避封禁的原理）：改 `app/build.gradle` 的 `applicationId` → 极光后台重新创建应用 → 更新本地 `keystore.properties` 的凭证即可，无需改代码逻辑。
+> **包名怎么定？** 本项目默认包名是开发者私有的，**强烈建议改成你自己的**（这正是规避封禁的原理：人人用不同包名才不会被一锅端）。改法很简单：
+> 1. 决定你的包名，如 `com.yourname.lazyding`
+> 2. 打开 `app/build.gradle`，把 `defaultConfig.applicationId` 改成你的包名
+> 3. 极光后台创建应用时填同一个包名（第 3 步），凭证写入本地 `keystore.properties`
+> 4. 无需改任何代码逻辑；想连源码包名一起换，也可以用 AI 助手做一次全局替换
+> 之后想换包名随时可以再换：改 `applicationId` → 极光后台重新创建应用 → 更新凭证即可。
 
 ### 第二步：一键配置并打包（推荐用 AI）
 
@@ -167,7 +172,7 @@ masterSecret=<第一步申请到的 Master Secret>
 ## 常见问题
 
 **Q：打卡机收不到指令？**
-检查：① 极光后台包名是否为 `com.gxy.bingtalk`；② AppKey 与 Master Secret 是否填对；③ 电池优化是否放行；④ 手机是否联网。
+检查：① 极光后台包名是否与 `app/build.gradle` 中 `applicationId` 一致；② AppKey 与 Master Secret 是否填对；③ 电池优化是否放行；④ 手机是否联网。
 
 **Q：收到指令但钉钉没打开？**
 多为"后台弹出界面/悬浮窗"权限未开（第四步第 4 项），或未取消锁屏（第 6 项）。
