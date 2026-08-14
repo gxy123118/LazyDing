@@ -1,0 +1,164 @@
+plugins {
+    id 'com.android.application'
+    id 'org.greenrobot.greendao'
+    id 'kotlin-android'
+    id 'kotlin-kapt'
+}
+
+android {
+    //本机私有配置（签名、推送密钥等），从 keystore.properties 读取，该文件已被 .gitignore 排除
+    def keystoreProperties = new Properties()
+    def keystorePropertiesFile = rootProject.file("keystore.properties")
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    }
+    compileSdk 33
+    defaultConfig {
+        applicationId "com.gxy.bingtalk"
+        minSdkVersion 23
+        targetSdkVersion 33
+        versionCode 18
+        versionName "1.1.8"
+        ndk {
+            //选择要添加的对应 cpu 类型的 .so 库。
+            abiFilters 'armeabi', 'armeabi-v7a', 'arm64-v8a'
+            // 还可以添加 'x86', 'x86_64', 'mips', 'mips64'
+        }
+
+        manifestPlaceholders = [
+                JPUSH_PKGNAME : applicationId,
+                JPUSH_APPKEY : "8856b27425ac780a37c22b61", //JPush 上注册的包名对应的 Appkey.
+                JPUSH_CHANNEL : "jpush", //暂时填写默认值即可.
+                VERSION_NAME : versionName,
+                CHANNEL : 'self',
+                DEBUG : true,
+                MEIZU_APPKEY : "MZ-魅族的APPKEY",
+                MEIZU_APPID : "MZ-魅族的APPID",
+                XIAOMI_APPID : "MI-小米的APPID",
+                XIAOMI_APPKEY : "MI-小米的APPKEY",
+                OPPO_APPKEY : "OP-oppo的APPKEY",
+                OPPO_APPID : "OP-oppo的APPID",
+                OPPO_APPSECRET : "OP-oppo的APPSECRET",
+                VIVO_APPKEY : "vivo的APPKEY",
+                VIVO_APPID : "vivo的APPID"
+        ]
+        //极光推送服务端密钥（REST API 鉴权），从本机 keystore.properties 注入，不随代码公开
+        buildConfigField "String", "JPUSH_MASTER_SECRET", "\"${keystoreProperties['masterSecret'] ?: ''}\""
+    }
+
+    signingConfigs {
+        sign {
+            storeFile file(keystoreProperties['storeFile'] ?: "../sxwdsoft.jks")
+            storePassword keystoreProperties['storePassword'] ?: ""
+            keyAlias keystoreProperties['keyAlias'] ?: ""
+            keyPassword keystoreProperties['keyPassword'] ?: ""
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // 启用资源压缩，需配合 minifyEnabled=true 使用
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.sign
+        }
+        debug {
+            debuggable true
+            manifestPlaceholders["DEBUG"] = debuggable
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.sign
+            //禁用PNG压缩。
+            crunchPngs false
+        }
+    }
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/NOTICE.md', 'META-INF/LICENSE.md']
+        }
+    }
+    compileOptions {
+        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    greendao {
+        schemaVersion 1//数据库版本号
+        targetGenDir 'src/main/java'//设置DaoMaster、DaoSession、Dao目录
+        daoPackage 'com.gxy.bingtalk.greendao'//设置DaoMaster、DaoSession、Dao包名
+    }
+
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+        buildConfig true
+    }
+    namespace 'com.gxy.bingtalk'
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name.matches("\\w*compile\\w*Kotlin")) {
+        task.dependsOn('greendao')
+    }
+    if (task.name.matches("\\w*kaptGenerateStubs\\w*Kotlin")) {
+        task.dependsOn('greendao')
+    }
+
+    if (task.name.matches("\\w*kapt\\w*Kotlin")) {
+        task.dependsOn('greendao')
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'androidx.appcompat:appcompat:1.4.0'
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.3'
+    implementation 'com.google.android.material:material:1.4.0'
+    implementation 'androidx.core:core-ktx:1.8.0'
+    implementation 'com.android.databinding:viewbinding:7.2.2'
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4"
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.2.0'
+    implementation "androidx.lifecycle:lifecycle-extensions:2.2.0"
+    implementation "androidx.lifecycle:lifecycle-common-java8:2.2.0"
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0'
+
+    //Google官方授权库
+    implementation 'pub.devrel:easypermissions:3.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'com.google.code.gson:gson:2.8.6'
+    implementation 'com.jzxiang.pickerview:TimePickerDialog:1.0.1'
+    implementation 'com.sun.mail:android-mail:1.6.6'
+    implementation 'com.sun.mail:android-activation:1.6.6'
+    //事件总线
+    implementation 'com.github.liangjingkanji:Channel:1.1.5'
+    //retrofit okhttp
+    implementation "com.squareup.retrofit2:retrofit:2.9.0"
+    implementation "com.squareup.retrofit2:converter-gson:2.9.0"
+    implementation "com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2"
+    //上拉加载下拉刷新
+    implementation 'com.scwang.smartrefresh:SmartRefreshLayout:1.1.0'
+    implementation group: 'net.sourceforge.jexcelapi', name: 'jxl', version: '2.6.12'
+    //沉浸式状态栏。基础依赖包，必须要依赖
+    implementation 'com.gyf.immersionbar:immersionbar:3.0.0'
+    implementation 'com.afollestad.material-dialogs:core:3.2.1'
+    //fragment快速实现
+    implementation 'com.gyf.immersionbar:immersionbar-components:3.0.0'
+    //数据库框架
+    implementation 'org.greenrobot:greendao:3.3.0'
+    implementation "com.blankj:utilcodex:1.30.5"
+    implementation 'cn.jiguang.sdk:jpush:5.2.2'
+    implementation 'cn.jiguang.sdk:joperate:2.0.2'
+    //无障碍
+    implementation 'com.github.Krosxx:Android-Auto-Api:4.1.2'
+
+}
