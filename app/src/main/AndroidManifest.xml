@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <queries>
         <package android:name="com.alibaba.android.rimet"/>
     </queries>
@@ -95,6 +96,13 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/gesture_accessibility_config" />
         </service>
+        <receiver android:name=".receiver.DingAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.gxy.bingtalk.DING_ALARM"/>
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".BatteryLevelReceiver"
             android:exported="true">
             <intent-filter>

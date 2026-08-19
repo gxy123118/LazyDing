@@ -2,7 +2,8 @@ package com.gxy.bingtalk.ui.fragment
 
 import android.content.Intent
 import android.graphics.Color
-import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import com.blankj.utilcode.util.ToastUtils
@@ -15,6 +16,7 @@ import com.gxy.bingtalk.databinding.FragmentDayBinding
 import com.gxy.bingtalk.net.RetrofitManager
 import com.gxy.bingtalk.net.api.WorkDayApi
 import com.gxy.bingtalk.ui.WelcomeActivity
+import com.gxy.bingtalk.utils.AlarmScheduler
 import com.gxy.bingtalk.utils.Constant
 import com.gxy.bingtalk.utils.SendMailUtil
 import com.gxy.bingtalk.utils.TimeOrDateUtil
@@ -31,9 +33,16 @@ import java.util.Timer
 import java.util.TimerTask
 
 class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.OnClickListener {
-    private var amCountDownTimer: CountDownTimer? = null
-    private var pmCountDownTimer: CountDownTimer? = null
+    private var amTargetTime: Long = 0
+    private var pmTargetTime: Long = 0
     private var timer: Timer? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val countdownRunnable = object : Runnable {
+        override fun run() {
+            updateCountdownDisplay()
+            handler.postDelayed(this, 1000)
+        }
+    }
     override fun setupTopBarLayout() {}
     override fun initData() {
         timer = Timer()
@@ -49,6 +58,8 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
         viewBinding!!.endLayoutView.setOnClickListener(this)
         viewBinding!!.endAmDuty.setOnClickListener(this)
         viewBinding!!.endPmDuty.setOnClickListener(this)
+        // 恢复已设定的闹钟状态
+        restoreAlarmState()
         receiveEvent<String> {
             val intent = Intent(context, WelcomeActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -97,13 +108,15 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
                     offDuty(millSeconds)
                 }.build().show(childFragmentManager, "year_month_day_hour_minute")
         } else if (id == R.id.endAmDuty) {
-            if (amCountDownTimer != null) {
-                amCountDownTimer!!.cancel()
+            if (amTargetTime > 0) {
+                AlarmScheduler.cancel(requireContext(), "am")
+                amTargetTime = 0
                 viewBinding!!.startTimeView.text = "--"
             }
         } else if (id == R.id.endPmDuty) {
-            if (pmCountDownTimer != null) {
-                pmCountDownTimer!!.cancel()
+            if (pmTargetTime > 0) {
+                AlarmScheduler.cancel(requireContext(), "pm")
+                pmTargetTime = 0
                 viewBinding!!.endTimeView.text = "--"
             }
         }
@@ -111,57 +124,78 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
 
     private fun onDuty(millSeconds: Long) {
         val deltaTime = TimeOrDateUtil.deltaTime(millSeconds / 1000)
-        if (deltaTime == 0L) {
+        if (deltaTime == 0L) return
+        viewBinding!!.amTime.text = TimeOrDateUtil.timestampToDate(millSeconds)
+        if (amTargetTime > 0) {
+            ToastUtils.showShort("已有任务在进行中")
             return
         }
-        viewBinding!!.amTime.text = TimeOrDateUtil.timestampToDate(millSeconds)
-        //显示倒计时
-        val text = viewBinding!!.startTimeView.text.toString()
-        if (text == "--") {
-            amCountDownTimer = object : CountDownTimer(deltaTime * 1000, 1000) {
-                override fun onTick(l: Long) {
-                    viewBinding!!.startTimeView.text = (l / 1000).toInt().toString()
-                }
-
-                override fun onFinish() {
-                    viewBinding!!.startTimeView.text = "--"
-                    Utils.openDingDing(Constant.DINGDING)
-                    setNextPeriod(millSeconds){
-                        onDuty(it)
-                    }
-                }
-            }
-            (amCountDownTimer as CountDownTimer).start()
-        } else {
-            ToastUtils.showShort("已有任务在进行中")
+        amTargetTime = millSeconds
+        AlarmScheduler.schedule(requireContext(), "am", millSeconds)
+        startCountdownDisplay()
+        setNextPeriod(millSeconds) { nextTime ->
+            amTargetTime = nextTime
+            AlarmScheduler.schedule(requireContext(), "am", nextTime)
         }
     }
 
     private fun offDuty(millSeconds: Long) {
         val deltaTime = TimeOrDateUtil.deltaTime(millSeconds / 1000)
-        if (deltaTime == 0L) {
+        if (deltaTime == 0L) return
+        viewBinding!!.pmTime.text = TimeOrDateUtil.timestampToDate(millSeconds)
+        if (pmTargetTime > 0) {
+            ToastUtils.showShort("已有任务在进行中")
             return
         }
-        viewBinding!!.pmTime.text = TimeOrDateUtil.timestampToDate(millSeconds)
-        //显示倒计时
-        val text = viewBinding!!.endTimeView.text.toString()
-        if (text == "--") {
-            pmCountDownTimer = object : CountDownTimer(deltaTime * 1000, 1000) {
-                override fun onTick(l: Long) {
-                    viewBinding!!.endTimeView.text = (l / 1000).toInt().toString()
-                }
+        pmTargetTime = millSeconds
+        AlarmScheduler.schedule(requireContext(), "pm", millSeconds)
+        startCountdownDisplay()
+        setNextPeriod(millSeconds) { nextTime ->
+            pmTargetTime = nextTime
+            AlarmScheduler.schedule(requireContext(), "pm", nextTime)
+        }
+    }
 
-                override fun onFinish() {
-                    viewBinding!!.endTimeView.text = "--"
-                    Utils.openDingDing(Constant.DINGDING)
-                    setNextPeriod(millSeconds){
-                        offDuty(it)
-                    }
-                }
+    private fun startCountdownDisplay() {
+        handler.removeCallbacks(countdownRunnable)
+        handler.post(countdownRunnable)
+    }
+
+    private fun updateCountdownDisplay() {
+        val now = System.currentTimeMillis()
+        if (amTargetTime > 0) {
+            val remaining = (amTargetTime - now) / 1000
+            if (remaining > 0) {
+                viewBinding?.startTimeView?.text = remaining.toString()
+            } else {
+                viewBinding?.startTimeView?.text = "--"
+                amTargetTime = 0
             }
-            (pmCountDownTimer as CountDownTimer).start()
-        } else {
-            ToastUtils.showShort("已有任务在进行中")
+        }
+        if (pmTargetTime > 0) {
+            val remaining = (pmTargetTime - now) / 1000
+            if (remaining > 0) {
+                viewBinding?.endTimeView?.text = remaining.toString()
+            } else {
+                viewBinding?.endTimeView?.text = "--"
+                pmTargetTime = 0
+            }
+        }
+    }
+
+    private fun restoreAlarmState() {
+        val ctx = requireContext()
+        val savedAm = AlarmScheduler.getSavedTime(ctx, "am")
+        val savedPm = AlarmScheduler.getSavedTime(ctx, "pm")
+        if (savedAm > System.currentTimeMillis()) {
+            amTargetTime = savedAm
+            viewBinding!!.amTime.text = TimeOrDateUtil.timestampToDate(savedAm)
+            startCountdownDisplay()
+        }
+        if (savedPm > System.currentTimeMillis()) {
+            pmTargetTime = savedPm
+            viewBinding!!.pmTime.text = TimeOrDateUtil.timestampToDate(savedPm)
+            startCountdownDisplay()
         }
     }
 
@@ -191,7 +225,13 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        restoreAlarmState()
+    }
+
     override fun onDestroyView() {
+        handler.removeCallbacks(countdownRunnable)
         if (timer != null) {
             timer!!.cancel()
         }
