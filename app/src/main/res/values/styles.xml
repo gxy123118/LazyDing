@@ -1,55 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Base application theme. 升级为 MaterialComponents，支持圆角按钮/输入框等现代组件 -->
-    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="actionOverflowMenuStyle">@style/OverflowMenu</item>
+    <!-- 主题：深色仪表盘 -->
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/signal</item>
+        <item name="colorOnPrimary">@color/onSignal</item>
+        <item name="colorPrimaryContainer">@color/signalDim</item>
+        <item name="colorOnPrimaryContainer">@color/signal</item>
+        <item name="colorAccent">@color/signal</item>
+        <item name="colorSecondary">@color/success</item>
+        <item name="colorOnSecondary">#06281A</item>
+        <item name="colorSecondaryContainer">@color/successDim</item>
+        <item name="colorOnSecondaryContainer">@color/success</item>
+        <item name="colorTertiary">@color/signal</item>
+        <item name="colorOnTertiary">@color/onSignal</item>
+        <item name="colorTertiaryContainer">@color/surfaceHigh</item>
+        <item name="colorOnTertiaryContainer">@color/textPrimary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorSurfaceVariant">@color/surfaceHigh</item>
+        <item name="colorOnSurfaceVariant">@color/textSecondary</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorError">@color/danger</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <!-- 第三方弹窗（MaterialDialog）跟随深色配色 -->
+        <item name="md_background_color">@color/surfaceHigh</item>
+        <item name="md_color_title">@color/textPrimary</item>
+        <item name="md_color_content">@color/textSecondary</item>
+        <item name="md_color_button_text">@color/signal</item>
+        <item name="md_color_widget">@color/signal</item>
+        <item name="md_corner_radius">16dp</item>
     </style>
 
-    <style name="OverflowMenu" parent="Widget.AppCompat.PopupMenu.Overflow">
-        <!-- 是否覆盖锚点，默认为true，即盖住Toolbar -->
-        <item name="overlapAnchor">false</item>
-        <item name="android:dropDownWidth">wrap_content</item>
-        <item name="android:paddingRight">5dp</item>
-        <!-- 弹出层垂直方向上的偏移，即在竖直方向上距离Toolbar的距离，值为负则会盖住Toolbar -->
-        <item name="android:dropDownVerticalOffset">5dp</item>
-        <!-- 弹出层水平方向上的偏移，即距离屏幕左边的距离，负值会导致右边出现空隙 -->
-        <item name="android:dropDownHorizontalOffset">0dp</item>
-        <!-- 设置弹出菜单文字颜色 -->
-        <item name="android:textColor">@color/white</item>
+    <!-- 文字层级 -->
+    <!-- 仪表读数：时间与倒计时用等宽数字，跳动时不抖 -->
+    <style name="TextDisplay">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingMultiplier">1.0</item>
     </style>
 
+    <style name="TextSlot">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextCountdown">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/signal</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextHeadline">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <style name="TextTitle">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <style name="TextBody">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <style name="TextCaption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/textSecondary</item>
+    </style>
+
+    <!-- 分组小标签：拉开字距，和正文区分开 -->
+    <style name="TextLabel">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <!-- 卡片：深色底 + 一根发丝描边，靠轮廓而不是阴影分层 -->
+    <style name="CardPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- 设置行 -->
+    <style name="RowItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <style name="RowIcon">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:tint">@color/textSecondary</item>
+    </style>
+
+    <style name="RowValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:maxWidth">160dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="RowChevron">
+        <item name="android:layout_width">18dp</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="android:tint">@color/textDisabled</item>
+    </style>
+
+    <style name="Divider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/outline</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+    </style>
+
+    <!-- 页面标题栏 -->
+    <style name="TopBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@color/bg</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <style name="TopBarBack">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:src">@drawable/ic_arrow_back</item>
+        <item name="android:tint">@color/textPrimary</item>
+        <item name="android:contentDescription">返回</item>
+    </style>
+
+    <style name="TopBarTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/textPrimary</item>
+    </style>
+
+    <!-- 弹层动效 -->
     <style name="PopupAnimation">
         <item name="android:windowEnterAnimation">@anim/popup_show</item>
-        <!-- 指定显示的动画xml -->
-
         <item name="android:windowExitAnimation">@anim/popup_hide</item>
-        <!-- 指定消失的动画xml -->
-    </style>
-
-    <!--等高RelativeLayout item容器样式-->
-    <style name="itemLayoutStyle">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">46dp</item>
-        <item name="android:background">@color/white</item>
-    </style>
-
-    <!--APP内所有左边图片样式-->
-    <style name="leftImageStyle">
-        <item name="android:layout_width">32dp</item>
-        <item name="android:layout_height">32dp</item>
-        <item name="android:layout_centerVertical">true</item>
-        <item name="android:layout_marginStart">16dp</item>
-    </style>
-
-    <!--APP内所有右边小箭头样式-->
-    <style name="rightImageStyle">
-        <item name="android:layout_width">28dp</item>
-        <item name="android:layout_height">28dp</item>
-        <item name="android:layout_alignParentEnd">true</item>
-        <item name="android:layout_centerVertical">true</item>
-        <item name="android:layout_marginEnd">16dp</item>
     </style>
 </resources>
