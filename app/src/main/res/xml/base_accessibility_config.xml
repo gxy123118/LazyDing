@@ -4,6 +4,7 @@
     android:accessibilityFeedbackType="feedbackAllMask"
     android:accessibilityFlags="flagIncludeNotImportantViews|flagReportViewIds|flagRetrieveInteractiveWindows|flagRequestEnhancedWebAccessibility"
     android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
     android:description="@string/base_ser_desc"
     android:notificationTimeout="10"
     android:canRequestEnhancedWebAccessibility="true"
