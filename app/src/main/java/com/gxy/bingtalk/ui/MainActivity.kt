@@ -1,7 +1,6 @@
 package com.gxy.bingtalk.ui
 
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
@@ -10,11 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.afollestad.materialdialogs.MaterialDialog
-import com.blankj.utilcode.util.CacheDiskUtils
-import com.blankj.utilcode.util.ImageUtils
 import com.blankj.utilcode.util.IntentUtils
-import com.blankj.utilcode.util.LogUtils
-import com.blankj.utilcode.util.ScreenUtils
 import com.blankj.utilcode.util.TimeUtils
 import com.gyf.immersionbar.ImmersionBar
 import com.gxy.bingtalk.AndroidxBaseActivity
@@ -25,9 +20,10 @@ import com.gxy.bingtalk.databinding.ActivityMainBinding
 import com.gxy.bingtalk.service.BaseAccessibilityService
 import com.gxy.bingtalk.ui.fragment.AutoDingDingFragment
 import com.gxy.bingtalk.ui.fragment.SettingsFragment
-import com.gxy.bingtalk.utils.AccessibilityUtil
 import com.gxy.bingtalk.utils.Constant
 import com.gxy.bingtalk.utils.MailSender
+import com.gxy.bingtalk.utils.PermissionChecker
+import com.gxy.bingtalk.utils.ScreenCapture
 import com.gxy.bingtalk.utils.SendMailUtil
 import com.gxy.bingtalk.utils.SendMailUtil.createMail
 import com.gxy.bingtalk.utils.SendMailUtil.send
@@ -35,12 +31,7 @@ import com.gxy.bingtalk.utils.StatusBarColorUtil
 import com.gxy.bingtalk.utils.Utils
 import com.gxy.bingtalk.utils.launchWithExpHandler
 import com.gxy.bingtalk.utils.toast
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.io.File
 
 class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
     private var menuItem: MenuItem? = null
@@ -58,7 +49,6 @@ class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
     override fun setupTopBarLayout() {
         StatusBarColorUtil.setColor(this, ContextCompat.getColor(this, R.color.colorAppThemeLight))
         ImmersionBar.with(this).statusBarDarkFont(false).init()
-        viewBinding!!.titleView.text = "远程启动钉钉"
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -91,33 +81,26 @@ class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
             }
         } else if (ACTION_SCREENSHOT == action) {
             val emailAddress = Utils.readEmailAddress()
-            GlobalScope.launch(Dispatchers.IO) {
-                delay(2000)
-                val screenBitmap = ScreenUtils.screenShot(this@MainActivity, false)
-                val temp = filesDir.absolutePath + "screenShot${TimeUtils.getNowString()}.jpg"
-                ImageUtils.save(screenBitmap, temp, Bitmap.CompressFormat.JPEG)
-                val mailInfo = SendMailUtil.createAttachMail(
-                    emailAddress, File(temp),
-                    CacheDiskUtils.getInstance().getString("senderEmail", ""),
-                    CacheDiskUtils.getInstance().getString("senderAuth", "")
-                )
-                LogUtils.d(
-                    temp,
-                    mailInfo.fromAddress,
-                    mailInfo.toAddress,
-                    mailInfo.attachFile?.absolutePath
-                )
-                MailSender().sendAccessoryMail(mailInfo)
+            ScreenCapture.capture(
+                applicationContext, "remote_${System.currentTimeMillis()}.jpg"
+            ) { file ->
+                if (file == null) {
+                    SendMailUtil.send(
+                        emailAddress,
+                        "远程截图失败：请确认已开启无障碍基础服务且系统为 Android 11 及以上"
+                    )
+                } else {
+                    SendMailUtil.sendAttachFileEmail(emailAddress, file.absolutePath)
+                }
             }
         } else if (ACTION_MANUAL_SIGN == action) {
             val dingAction = DingSignAction()
             if (actionJob?.isCompleted.let { it != null && !it }) {
                 toast("有正在运行的任务")
                 return
-            } else if (AccessibilityUtil.isServiceOn(
-                    this,
-                    BaseAccessibilityService::class.java.canonicalName ?: ""
-                ).not()
+            } else if (!PermissionChecker.isAccessibilityServiceOn(
+                    this, BaseAccessibilityService::class.java
+                )
             ) {
                 toast("未开启相应的辅助服务")
                 return
@@ -139,10 +122,8 @@ class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
             val itemId = item.itemId
             if (itemId == R.id.nav_auto_sign) {
                 viewBinding!!.mViewPager.currentItem = 0
-                viewBinding!!.titleView.text = "定时打卡"
             } else if (itemId == R.id.nav_settings) {
                 viewBinding!!.mViewPager.currentItem = 1
-                viewBinding!!.titleView.text = "设置"
             }
             false
         }
@@ -169,11 +150,25 @@ class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
                     finish()
                 }
             }
+        } else if (!PermissionChecker.isOverlayGranted(this)) {
+            MaterialDialog(this).show {
+                title(text = "需要悬浮窗权限")
+                message(text = "息屏或后台自动拉起钉钉必须开启悬浮窗权限，否则系统会拦截启动")
+                positiveButton(text = "去开启") {
+                    startActivity(PermissionChecker.overlaySettingsIntent(this@MainActivity))
+                }
+                negativeButton(text = "稍后")
+            }
         }
     }
 
     @Deprecated("Deprecated in Java", ReplaceWith("moveTaskToBack(false)"))
     override fun onBackPressed() {
+        val childFragment = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+        if (childFragment != null) {
+            supportFragmentManager.beginTransaction().remove(childFragment).commit()
+            return
+        }
         moveTaskToBack(false)
     }
 
