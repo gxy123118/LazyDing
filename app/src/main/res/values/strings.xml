@@ -11,15 +11,41 @@
         · screenShot：打卡机截屏并邮件发送\n\n
         设置须知：\n
         1、开启通知栏监听，否则无法监听打卡结果、发送打卡报告邮件\n
-        2、取消打卡机锁屏密码/指纹，否则无法自动解锁\n
-        3、部分手机需授予“后台弹出界面/悬浮窗”权限，否则黑屏时无法自动拉起应用\n
-        4、先在设置里点“测试启动钉钉”，确认能正常拉起钉钉\n
-        5、钉钉内将上下班均设置为“极速打卡”\n
-        6、配置好自己的收信邮箱，打卡结果与状态报告将发到该邮箱\n
-        7、建议打卡机常插电，并在开发者选项中开启“充电时不锁定屏幕”\n
+        2、必须开启悬浮窗权限，否则息屏或后台时系统会拦截钉钉的自动拉起\n
+        3、必须开启无障碍「远程启钉基础辅助服务」，否则无法模拟点击打卡，也无法抓取打卡成功瞬间的截图（需 Android 11+）\n
+        4、取消打卡机锁屏密码/指纹，否则无法自动解锁\n
+        5、Android 12+ 需开启「闹钟和提醒」，否则无法设置定时打卡\n
+        6、建议将应用加入电池优化白名单，避免进程被杀导致闹钟和推送失效\n
+        7、先在设置里点“测试打开钉钉”，确认能正常拉起钉钉\n
+        8、钉钉内将上下班均设置为“极速打卡”\n
+        9、配置好自己的收信邮箱，打卡结果与状态报告将发到该邮箱\n
+        10、建议打卡机常插电，并在开发者选项中开启“充电时不锁定屏幕”\n
+        各项权限的开启状态可在“设置-权限检查”中查看，点击对应项可直接跳转授权。
     </string>
 
     <string name="hello_blank_fragment">空白页</string>
+
+    <!-- 权限引导：首页引导卡片与权限检查页共用，避免两处文案不一致 -->
+    <string name="guide_overlay_title">悬浮窗权限</string>
+    <string name="guide_overlay_desc">必须开启，否则息屏时无法自动拉起钉钉</string>
+    <string name="guide_base_a11y_title">无障碍 · 基础服务</string>
+    <string name="guide_base_a11y_desc">开启「远程启钉基础辅助服务」，用于模拟点击打卡和抓取截图</string>
+    <string name="guide_gesture_a11y_title">无障碍 · 手势服务</string>
+    <string name="guide_gesture_a11y_desc">开启「远程启钉手势服务」，用于滑动解锁</string>
+    <string name="guide_notification_listener_title">通知监听</string>
+    <string name="guide_notification_listener_desc">开启「自动打开通知监听服务」，记录打卡结果并发邮件</string>
+    <string name="guide_battery_title">电池优化白名单</string>
+    <string name="guide_battery_desc">允许后台运行，避免进程被杀</string>
+    <string name="guide_exact_alarm_title">精确闹钟</string>
+    <string name="guide_exact_alarm_desc">开启「闹钟和提醒」，否则无法设置定时打卡</string>
+    <string name="guide_notification_title">通知权限</string>
+    <string name="guide_notification_desc">允许发送通知，展示打卡状态常驻通知</string>
+    <string name="guide_bg_start_title">后台弹出界面</string>
+    <string name="guide_bg_start_desc">允许「后台弹出界面」，黑屏时才能拉起应用</string>
+    <string name="guide_card_title">还有 %1$d 项配置未完成</string>
+    <string name="guide_card_subtitle">不开启会导致定时打卡无法自动拉起钉钉，点击对应项可直接跳转开启</string>
+    <string name="guide_action">去开启</string>
+    <string name="guide_all_done">配置已完成，可以正常定时打卡</string>
     <string name="mail_setting_tip">
         请注意，如果您使用应用内自带的发件邮箱配置，即开发者本人的个人qq邮箱来发送打卡通知，您的这些邮件都会被本人在qq邮箱的
         发件箱中看到，而且如果使用我的邮箱发件人数太多，我会考虑更换邮箱授权码，界时用此授权码的发邮件功能将无法正常工作。
