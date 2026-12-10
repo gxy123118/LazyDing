@@ -9,7 +9,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.gxy.bingtalk.R;
-import com.gxy.bingtalk.utils.Constant;
 
 import java.util.List;
 
@@ -20,6 +19,8 @@ import java.util.List;
  * @date: 2019/12/28 20:46
  */
 public class PopupAdapter extends BaseAdapter {
+
+    private static final int[] ICONS = {R.drawable.ic_delete, R.drawable.ic_download};
 
     private final List<String> itemList;
     private final LayoutInflater inflater;
@@ -65,7 +66,7 @@ public class PopupAdapter extends BaseAdapter {
         private TextView itemName;
 
         void bindData(String s, int index) {
-            itemIcon.setImageResource(Constant.images[index]);
+            itemIcon.setImageResource(ICONS[index]);
             itemName.setText(s);
         }
     }
