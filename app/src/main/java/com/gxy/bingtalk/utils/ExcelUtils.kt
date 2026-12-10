@@ -84,54 +84,57 @@ object ExcelUtils {
     }
 
     fun writeObjListToExcel(objList: List<HistoryRecordBean>?, fileName: String?) {
-        if (objList != null && objList.size > 0) {
-            var writebook: WritableWorkbook? = null
-            var `in`: InputStream? = null
-            try {
-                val setEncode = WorkbookSettings()
-                setEncode.encoding = UTF8_ENCODING
-                `in` = FileInputStream(File(fileName))
-                val workbook = Workbook.getWorkbook(`in`)
-                writebook = Workbook.createWorkbook(File(fileName), workbook)
-                val sheet = writebook.getSheet(0)
-                for (j in objList.indices) {
-                    val historyBean = objList[j]
-                    val uuid = historyBean.uuid
-                    val date = historyBean.date
-                    val message = historyBean.message
-                    //第一行留作表头
-                    sheet.addCell(Label(0, j + 1, uuid, arial12format))
-                    sheet.addCell(Label(1, j + 1, date, arial12format))
-                    sheet.addCell(Label(2, j + 1, message, arial12format))
-                    sheet.setRowView(j + 1, 350) //设置行高
-                }
-                writebook.write()
-                Log.d(TAG, "writeObjListToExcel: 导出表格到本地成功")
-                //然后发送邮件到指定邮箱
-                val emailAddress = Utils.readEmailAddress()
-                if (emailAddress == "") {
-                    ToastUtils.showLong("邮箱未填写，无法导出")
-                    return
-                }
-                sendAttachFileEmail(emailAddress, fileName)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            } finally {
-                if (writebook != null) {
-                    try {
-                        writebook.close()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-                if (`in` != null) {
-                    try {
-                        `in`.close()
-                    } catch (e: IOException) {
-                        e.printStackTrace()
-                    }
+        if (objList.isNullOrEmpty()) return
+        var writebook: WritableWorkbook? = null
+        var input: InputStream? = null
+        var writeSuccess = false
+        try {
+            val setEncode = WorkbookSettings()
+            setEncode.encoding = UTF8_ENCODING
+            input = FileInputStream(File(fileName))
+            val workbook = Workbook.getWorkbook(input)
+            writebook = Workbook.createWorkbook(File(fileName), workbook)
+            val sheet = writebook.getSheet(0)
+            for (j in objList.indices) {
+                val historyBean = objList[j]
+                val uuid = historyBean.uuid
+                val date = historyBean.date
+                val message = historyBean.message
+                //第一行留作表头
+                sheet.addCell(Label(0, j + 1, uuid, arial12format))
+                sheet.addCell(Label(1, j + 1, date, arial12format))
+                sheet.addCell(Label(2, j + 1, message, arial12format))
+                sheet.setRowView(j + 1, 350) //设置行高
+            }
+            writebook.write()
+            writeSuccess = true
+            Log.d(TAG, "writeObjListToExcel: 导出表格到本地成功")
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            if (writebook != null) {
+                try {
+                    writebook.close()
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
+            if (input != null) {
+                try {
+                    input.close()
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
+        }
+        //工作簿关闭后再发送，避免附件内容不完整
+        if (writeSuccess) {
+            val emailAddress = Utils.readEmailAddress()
+            if (emailAddress == "") {
+                ToastUtils.showLong("邮箱未填写，无法导出")
+                return
+            }
+            sendAttachFileEmail(emailAddress, fileName)
         }
     }
 }
