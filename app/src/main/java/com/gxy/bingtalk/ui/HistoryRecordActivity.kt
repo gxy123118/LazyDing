@@ -2,8 +2,6 @@ package com.gxy.bingtalk.ui
 
 import android.os.CountDownTimer
 import android.os.Environment
-import android.os.Handler
-import android.os.Message
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.afollestad.materialdialogs.MaterialDialog
@@ -23,15 +21,13 @@ import com.gxy.bingtalk.utils.Utils
 import com.gxy.bingtalk.widgets.EasyPopupWindow
 import com.scwang.smartrefresh.layout.api.RefreshLayout
 import java.io.File
-import java.lang.ref.WeakReference
 
 class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
     View.OnClickListener {
-    private var weakReferenceHandler: WeakReferenceHandler? = null
     private lateinit var recordBeanDao: HistoryRecordBeanDao
-    private var dataBeans: MutableList<HistoryRecordBean> = ArrayList()
-    private var isRefresh = false
+    private val dataBeans: MutableList<HistoryRecordBean> = ArrayList()
     private var historyAdapter: HistoryRecordAdapter? = null
+
     override fun setupTopBarLayout() {
         StatusBarColorUtil.setColor(this, ContextCompat.getColor(this, R.color.colorAppThemeLight))
         ImmersionBar.with(this).statusBarDarkFont(false).init()
@@ -40,57 +36,46 @@ class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
     }
 
     public override fun initData() {
-        weakReferenceHandler = WeakReferenceHandler(this)
         recordBeanDao = daoSession!!.historyRecordBeanDao
-        dataBeans = recordBeanDao.loadAll()
-        weakReferenceHandler!!.sendEmptyMessage(2022021403)
+        dataBeans.addAll(recordBeanDao.loadAll())
+        render()
     }
 
     public override fun initEvent() {
         viewBinding!!.refreshLayout.setOnRefreshListener { layout: RefreshLayout ->
-            isRefresh = true
             object : CountDownTimer(1500, 500) {
                 override fun onTick(millisUntilFinished: Long) {}
                 override fun onFinish() {
                     dataBeans.clear()
-                    dataBeans = recordBeanDao.loadAll()
+                    dataBeans.addAll(recordBeanDao.loadAll())
                     layout.finishRefresh()
-                    isRefresh = false
-                    weakReferenceHandler!!.sendEmptyMessage(2022021403)
+                    render()
                 }
             }.start()
         }
         viewBinding!!.refreshLayout.setEnableLoadMore(false)
     }
 
-    private class WeakReferenceHandler(activity: HistoryRecordActivity) : Handler() {
-        private val reference: WeakReference<HistoryRecordActivity>
-        override fun handleMessage(msg: Message) {
-            super.handleMessage(msg)
-            val activity = reference.get()
-            if (msg.what == 2022021403) {
-                if (activity!!.isRefresh) {
-                    activity.historyAdapter!!.notifyDataSetChanged()
-                } else { //首次加载数据
-                    if (activity.dataBeans.size == 0) {
-                        activity.viewBinding!!.emptyView.visibility = View.VISIBLE
-                    } else {
-                        activity.viewBinding!!.emptyView.visibility = View.GONE
-                        activity.historyAdapter = HistoryRecordAdapter(activity, activity.dataBeans)
-                        activity.viewBinding!!.historyListView.adapter = activity.historyAdapter
-                    }
-                }
-            }
+    private fun render() {
+        if (dataBeans.isEmpty()) {
+            viewBinding!!.emptyView.visibility = View.VISIBLE
+            viewBinding!!.historyListView.adapter = null
+            historyAdapter = null
+            return
         }
-
-        init {
-            reference = WeakReference(activity)
+        viewBinding!!.emptyView.visibility = View.GONE
+        val adapter = historyAdapter
+        if (adapter == null) {
+            historyAdapter = HistoryRecordAdapter(this, dataBeans)
+            viewBinding!!.historyListView.adapter = historyAdapter
+        } else {
+            adapter.notifyDataSetChanged()
         }
     }
 
     override fun onClick(view: View) {
         val easyPopupWindow = EasyPopupWindow(this, items)
-        easyPopupWindow.setPopupWindowClickListener(object: EasyPopupWindow.PopupWindowClickListener{
+        easyPopupWindow.setPopupWindowClickListener(object : EasyPopupWindow.PopupWindowClickListener {
             override fun popupWindowClick(position: Int) {
                 if (position == 0) {
                     //添加导出功能
@@ -102,12 +87,12 @@ class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
                         }
                     } else {
                         MaterialDialog(this@HistoryRecordActivity).show {
-                            title(text="清除")
+                            title(text = "清除")
                             message(text = "是否确定清除打卡记录？")
-                            positiveButton{
+                            positiveButton {
                                 recordBeanDao.deleteAll()
                                 dataBeans.clear()
-                                historyAdapter?.notifyDataSetChanged()
+                                render()
                             }
                         }
                     }
@@ -122,8 +107,8 @@ class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
                         return
                     }
                     MaterialDialog(this@HistoryRecordActivity).show {
-                        title(text ="导出")
-                        message(text= "导出到$emailAddress？")
+                        title(text = "导出")
+                        message(text = "导出到$emailAddress？")
                         positiveButton {
                             pullToEmail(dataBeans)
                         }
@@ -133,15 +118,16 @@ class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
             }
         })
         easyPopupWindow.showAsDropDown(
-            viewBinding!!.titleRightView, viewBinding!!.titleRightView.width, SizeUtils.dp2px(10f)
+            viewBinding!!.titleRightView,
+            viewBinding!!.titleRightView.width - easyPopupWindow.width,
+            SizeUtils.dp2px(10f)
         )
     }
 
     private fun pullToEmail(historyBeans: List<HistoryRecordBean>) {
-        //{"date":"2020-04-15","message":"考勤打卡:11:42 下班打卡 早退","uuid":"26btND0uLqU"},{"date":"2020-04-15","message":"考勤打卡:16:32 下班打卡 早退","uuid":"UTWQJzCfTl9"}
         val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "DingRecord")
         if (!dir.exists()) {
-            dir.mkdir()
+            dir.mkdirs()
         }
         ExcelUtils.initExcel("$dir/打卡记录表.xls", excelTitle)
         val fileName = "$dir/打卡记录表.xls"
@@ -150,6 +136,6 @@ class HistoryRecordActivity : AndroidxBaseActivity<ActivityHistoryBinding?>(),
 
     companion object {
         private val items = listOf("删除记录", "导出记录")
-        private val excelTitle:Array<String?> = arrayOf("uuid", "日期", "打卡信息")
+        private val excelTitle: Array<String?> = arrayOf("uuid", "日期", "打卡信息")
     }
 }
