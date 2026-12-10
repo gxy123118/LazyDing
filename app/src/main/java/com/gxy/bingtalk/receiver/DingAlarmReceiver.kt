@@ -33,6 +33,7 @@ class DingAlarmReceiver : BroadcastReceiver() {
         try {
             context.startActivity(Intent(context, WakeLaunchActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                putExtra(WakeLaunchActivity.EXTRA_ALARM_TYPE, alarmType)
             })
         } catch (e: Exception) {
             Log.e(TAG, "拉起解锁界面失败，请检查悬浮窗权限", e)
