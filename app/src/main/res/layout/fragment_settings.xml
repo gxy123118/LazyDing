@@ -195,6 +195,32 @@
                 android:paddingBottom="4dp">
 
                 <LinearLayout
+                    android:id="@+id/attendanceNavLayout"
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="打卡方式"
+                        android:src="@drawable/ic_bolt" />
+
+                    <TextView
+                        style="@style/TextTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="钉钉打卡方式" />
+
+                    <TextView
+                        android:id="@+id/punchModeValue"
+                        style="@style/RowValue"
+                        tools:text="考勤页自动打卡" />
+
+                    <ImageView style="@style/RowChevron" />
+                </LinearLayout>
+
+                <View style="@style/Divider" />
+
+                <LinearLayout
                     android:id="@+id/introduceLayout"
                     style="@style/RowItem">
 
