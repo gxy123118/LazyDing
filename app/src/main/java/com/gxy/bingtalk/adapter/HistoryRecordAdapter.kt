@@ -34,7 +34,7 @@ class HistoryRecordAdapter(mContext: Context?, private val beanList: List<Histor
         var convertView = convertView
         val holder: HistoryViewHolder
         if (convertView == null) {
-            convertView = mInflater.inflate(R.layout.item_list, parent)
+            convertView = mInflater.inflate(R.layout.item_list, parent, false)
             holder = HistoryViewHolder()
             holder.noticeDate = convertView.findViewById(R.id.noticeDate)
             holder.noticeMessage = convertView.findViewById(R.id.noticeMessage)
@@ -54,7 +54,7 @@ class HistoryRecordAdapter(mContext: Context?, private val beanList: List<Histor
         fun bindData(historyBean: HistoryRecordBean) {
             val message = historyBean.message
             if (!message.contains("成功")) {
-                tagView!!.setBackgroundResource(R.drawable.bg_textview_error)
+                tagView!!.setBackgroundResource(R.drawable.bg_dot_danger)
             }
             noticeMessage!!.text = message
             noticeDate!!.text = historyBean.date
