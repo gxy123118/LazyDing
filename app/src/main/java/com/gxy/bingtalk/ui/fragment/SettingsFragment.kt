@@ -14,6 +14,7 @@ import com.gxy.bingtalk.AndroidxBaseFragment
 import com.gxy.bingtalk.BaseApplication.Companion.daoSession
 import com.gxy.bingtalk.BuildConfig
 import com.gxy.bingtalk.R
+import com.gxy.bingtalk.actions.AttendanceNavigator
 import com.gxy.bingtalk.actions.DingSignAction
 import com.gxy.bingtalk.databinding.FragmentSettingsBinding
 import com.gxy.bingtalk.service.NotificationMonitorService
@@ -44,6 +45,8 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
         val savedRegId = CacheDiskUtils.getInstance().getString("regId")
         if (savedRegId != null) binding.pushTextView.text = savedRegId
         binding.noticeCheckBox.isChecked = isNotificationEnable
+        binding.punchModeValue.text =
+            if (AttendanceNavigator.isAttendanceMode()) "考勤页自动打卡" else "极速打卡"
     }
 
     private val settingsLauncher =
@@ -76,6 +79,7 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
         viewBinding!!.rlVersion.setOnClickListener(this)
         viewBinding!!.permissionLayout.setOnClickListener(this)
         viewBinding!!.noticeLayout.setOnClickListener(this)
+        viewBinding!!.attendanceNavLayout.setOnClickListener(this)
     }
 
     override fun onResume() {
@@ -126,6 +130,16 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
+            }
+            R.id.attendanceNavLayout -> {
+                val toAttendance = !AttendanceNavigator.isAttendanceMode()
+                AttendanceNavigator.setMode(
+                    if (toAttendance) AttendanceNavigator.MODE_ATTENDANCE
+                    else AttendanceNavigator.MODE_QUICK
+                )
+                viewBinding?.punchModeValue?.text =
+                    if (toAttendance) "考勤页自动打卡" else "极速打卡"
+                toast(if (toAttendance) "打开钉钉后进入考勤页并点击打卡" else "只打开钉钉，交给极速打卡")
             }
             R.id.btnCopy -> {
                 val clipboardManager = context
