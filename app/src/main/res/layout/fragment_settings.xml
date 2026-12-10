@@ -4,333 +4,266 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorBackground"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
 
-        <!-- 分组：账号与推送 -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
+        <TextView
+            style="@style/TextLabel"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/colorCardBg"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="账号与推送" />
+
+        <com.google.android.material.card.MaterialCardView style="@style/CardPanel">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="8dp"
-                    android:text="账号与推送"
-                    android:textColor="@color/colorTextSecondary"
-                    android:textSize="13sp" />
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <LinearLayout
                     android:id="@+id/emailLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="邮箱设置"
+                        android:src="@drawable/ic_mail" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="邮箱设置"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="邮箱设置" />
 
                     <TextView
                         android:id="@+id/emailTextView"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxWidth="200dp"
-                        android:singleLine="true"
-                        android:textColor="@color/colorTextSecondary"
-                        android:textSize="14sp" />
+                        style="@style/RowValue"
+                        tools:text="a@b.com" />
+
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorDivider" />
+                <View style="@style/Divider" />
 
                 <LinearLayout
                     android:id="@+id/pushLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="发送推送"
+                        android:src="@drawable/ic_send" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="发送推送"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="发送推送" />
 
                     <TextView
                         android:id="@+id/pushTextView"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxWidth="200dp"
-                        android:singleLine="true"
-                        android:textColor="@color/colorTextSecondary"
-                        android:textSize="14sp"
-                        tools:text="what" />
+                        style="@style/RowValue"
+                        tools:text="160a3797c8f3" />
+
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- 分组：记录与权限 -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
+        <TextView
+            style="@style/TextLabel"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/colorCardBg"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="记录与权限" />
+
+        <com.google.android.material.card.MaterialCardView style="@style/CardPanel">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="8dp"
-                    android:text="记录与权限"
-                    android:textColor="@color/colorTextSecondary"
-                    android:textSize="13sp" />
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <LinearLayout
                     android:id="@+id/historyLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="打卡记录"
+                        android:src="@drawable/ic_history" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="打卡记录"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="打卡记录" />
 
                     <TextView
                         android:id="@+id/recordSize"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/colorTextSecondary"
-                        android:textSize="14sp" />
+                        style="@style/RowValue"
+                        tools:text="12" />
+
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorDivider" />
+                <View style="@style/Divider" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:id="@+id/noticeLayout"
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="通知监听"
+                        android:src="@drawable/ic_bell" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="通知监听"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="通知监听" />
 
                     <CheckBox
                         android:id="@+id/noticeCheckBox"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorDivider" />
+                <View style="@style/Divider" />
 
                 <LinearLayout
                     android:id="@+id/permissionLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="权限检查"
+                        android:src="@drawable/ic_shield" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="权限检查"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="权限检查" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="进入"
-                        android:src="@mipmap/right" />
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- 分组：其他 -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
+        <TextView
+            style="@style/TextLabel"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/colorCardBg"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="其他" />
+
+        <com.google.android.material.card.MaterialCardView style="@style/CardPanel">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingVertical="8dp"
-                    android:text="其他"
-                    android:textColor="@color/colorTextSecondary"
-                    android:textSize="13sp" />
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <LinearLayout
                     android:id="@+id/introduceLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="使用说明"
+                        android:src="@drawable/ic_info" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="使用说明"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="使用说明" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="进入"
-                        android:src="@mipmap/right" />
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorDivider" />
+                <View style="@style/Divider" />
 
                 <LinearLayout
                     android:id="@+id/testLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="实验功能"
+                        android:src="@drawable/ic_science" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="实验功能"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="实验功能" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="进入"
-                        android:src="@mipmap/right" />
+                    <ImageView style="@style/RowChevron" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorDivider" />
+                <View style="@style/Divider" />
 
                 <LinearLayout
                     android:id="@+id/rlVersion"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="14dp">
+                    style="@style/RowItem">
+
+                    <ImageView
+                        style="@style/RowIcon"
+                        android:contentDescription="当前版本"
+                        android:src="@drawable/ic_tag" />
 
                     <TextView
+                        style="@style/TextTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="当前版本"
-                        android:textColor="@color/colorText"
-                        android:textSize="16sp" />
+                        android:text="当前版本" />
 
                     <TextView
                         android:id="@+id/appVersion"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/colorTextSecondary"
-                        android:textSize="14sp"
-                        tools:text="1.0.1" />
+                        style="@style/RowValue"
+                        tools:text="1.1.8" />
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- regID 区 -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/colorCardBg"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+        <!-- 注册 ID -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CardPanel"
+            android:layout_marginTop="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -340,19 +273,19 @@
 
                 <TextView
                     android:id="@+id/tvRegTitle"
-                    android:layout_width="wrap_content"
+                    style="@style/TextCaption"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:lineSpacingExtra="4dp"
-                    android:text="你的推送 Registration ID，用于在指令手机的推送设置里定向发送指令"
-                    android:textColor="@color/colorTextSecondary"
-                    android:textSize="13sp" />
+                    android:lineSpacingExtra="3dp"
+                    android:text="你的推送注册 ID，在指令手机的推送界面填它来定向下发指令" />
 
                 <TextView
                     android:id="@+id/tvRegValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="@color/colorText"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/textPrimary"
                     android:textIsSelectable="true"
                     android:textSize="14sp"
                     tools:text="160a3797c8f373355a2" />
@@ -360,16 +293,21 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCopy"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:backgroundTint="@color/colorPrimary"
-                        android:text="复制" />
+                        android:text="复制"
+                        android:textColor="@color/textPrimary"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_copy"
+                        app:iconTint="@color/textSecondary"
+                        app:strokeColor="@color/outline" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTestLaunchDing"
@@ -377,10 +315,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:backgroundTint="@color/colorPrimary"
-                        android:text="测试打开钉钉" />
+                        android:text="测试打开钉钉"
+                        android:textColor="@color/onSignal"
+                        app:backgroundTint="@color/signal"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/ic_open_in_new"
+                        app:iconTint="@color/onSignal" />
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
