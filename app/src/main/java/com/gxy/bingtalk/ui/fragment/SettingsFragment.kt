@@ -30,15 +30,20 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
     private var actionJob: Job? = null
 
     override fun initData() {
-        val historyBeanDao = daoSession!!.historyRecordBeanDao
+        refreshData()
+    }
+
+    private fun refreshData() {
+        val binding = viewBinding ?: return
         val emailAddress = Utils.readEmailAddress()
         if (emailAddress != "") {
-            viewBinding!!.emailTextView.text = emailAddress
+            binding.emailTextView.text = emailAddress
         }
-        viewBinding!!.recordSize.text = historyBeanDao.loadAll().size.toString()
-        viewBinding!!.appVersion.text = BuildConfig.VERSION_NAME
+        binding.recordSize.text = daoSession!!.historyRecordBeanDao.loadAll().size.toString()
+        binding.appVersion.text = BuildConfig.VERSION_NAME
         val savedRegId = CacheDiskUtils.getInstance().getString("regId")
-        if (savedRegId != null) viewBinding!!.pushTextView.text = savedRegId
+        if (savedRegId != null) binding.pushTextView.text = savedRegId
+        binding.noticeCheckBox.isChecked = isNotificationEnable
     }
 
     private val settingsLauncher =
@@ -57,15 +62,7 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
         }
 
     override fun initEvent() {
-        if (!isNotificationEnable) {
-            try {
-                //打开通知监听设置页面
-                val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                settingsLauncher.launch(intent)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        } else {
+        if (isNotificationEnable) {
             startNotificationMonitorService()
         }
         viewBinding!!.tvRegValue.text = JPushInterface.getRegistrationID(context)
@@ -78,6 +75,12 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
         viewBinding!!.testLayout.setOnClickListener(this)
         viewBinding!!.rlVersion.setOnClickListener(this)
         viewBinding!!.permissionLayout.setOnClickListener(this)
+        viewBinding!!.noticeLayout.setOnClickListener(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshData()
     }
 
     //切换通知监听器服务
@@ -93,7 +96,7 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
             ComponentName(requireContext(), NotificationMonitorService::class.java),
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
         )
-        viewBinding!!.noticeCheckBox.isChecked = isNotificationEnable
+        viewBinding?.noticeCheckBox?.isChecked = isNotificationEnable
     }
 
     @OptIn(DelicateCoroutinesApi::class)
@@ -102,7 +105,7 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
             R.id.emailLayout -> {
                 parentFragmentManager
                     .beginTransaction()
-                    .add(R.id.fragmentContainer, MailConfFragment())
+                    .replace(R.id.fragmentContainer, MailConfFragment())
                     .commit()
             }
             R.id.historyLayout -> {
@@ -116,6 +119,13 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
                     "看完了",
                     true
                 )
+            }
+            R.id.noticeLayout -> {
+                try {
+                    settingsLauncher.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
             R.id.btnCopy -> {
                 val clipboardManager = context
