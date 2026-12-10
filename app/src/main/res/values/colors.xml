@@ -1,36 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 主色板（Material Design 3 风格，蓝色系） -->
-    <color name="colorPrimary">#1E88E5</color>
-    <color name="colorPrimaryDark">#1565C0</color>
-    <color name="colorAccent">#26C6DA</color>
+    <!--
+      仪表盘配色：打卡机是常插电放在桌面上的专用设备，屏幕长期亮着，
+      所以用低眩光的深色底 + 一盏琥珀信号灯，只在"已就绪/待处理"时才发光。
+    -->
+    <color name="bg">#10151C</color>
+    <color name="surface">#18202A</color>
+    <color name="surfaceHigh">#1F2933</color>
+    <color name="outline">#2A3542</color>
 
-    <!-- 通用色 -->
+    <color name="textPrimary">#E8EDF3</color>
+    <color name="textSecondary">#8A97A6</color>
+    <color name="textDisabled">#5A6675</color>
+
+    <!-- 信号色：已设定、倒计时、主操作 -->
+    <color name="signal">#FFB020</color>
+    <color name="onSignal">#1A1206</color>
+    <color name="signalDim">#33FFB020</color>
+    <!-- 成功色：已打卡、已开启 -->
+    <color name="success">#3DDC97</color>
+    <color name="successDim">#333DDC97</color>
+    <color name="danger">#FF5A4F</color>
+    <color name="dangerDim">#33FF5A4F</color>
+
     <color name="white">#FFFFFF</color>
-    <color name="gray">#CCCCCC</color>
-    <color name="colorAppTheme">#0D0D0D</color>
-    <color name="colorListItem">#171717</color>
-    <color name="colorText">#333333</color>
-    <color name="colorLine">#313131</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
 
-    <!-- 应用主题色（跟随主色） -->
-    <color name="colorAppThemeLight">#1E88E5</color>
-    <color name="sky">#1E88E5</color>
-
-    <!-- 背景与辅助色 -->
-    <color name="colorBackground">#F5F7FA</color>
-    <color name="colorCardBg">#FFFFFF</color>
-    <color name="colorTextSecondary">#888888</color>
-    <color name="colorDivider">#E8ECF4</color>
-
-    <!-- 语义色 -->
-    <color name="colorSuccess">#34C759</color>
-    <color name="colorWarning">#FF9500</color>
-    <color name="colorDanger">#FF3B30</color>
-
-    <!-- 兼容旧引用（统一为主色系，避免彩虹配色） -->
-    <color name="iOSGreen">#1E88E5</color>
-    <color name="orange">#FF9500</color>
-    <color name="cyan">#1E88E5</color>
-    <color name="weChatGreen">#1E88E5</color>
+    <!-- 旧引用兼容：代码里仍有 R.color.colorXxx 的地方 -->
+    <color name="colorPrimary">@color/signal</color>
+    <color name="colorPrimaryDark">@color/bg</color>
+    <color name="colorAccent">@color/signal</color>
+    <color name="colorAppThemeLight">@color/bg</color>
+    <color name="colorBackground">@color/bg</color>
+    <color name="colorCardBg">@color/surface</color>
+    <color name="colorText">@color/textPrimary</color>
+    <color name="colorTextSecondary">@color/textSecondary</color>
+    <color name="colorDivider">@color/outline</color>
+    <color name="colorSuccess">@color/success</color>
+    <color name="colorWarning">@color/signal</color>
+    <color name="colorDanger">@color/danger</color>
 </resources>
