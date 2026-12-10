@@ -77,6 +77,12 @@ class MailSender {
             mailMessage.sentDate = Date()
             // MimeMultipart类是一个容器类，包含MimeBodyPart类型的对象
             val mainPart: Multipart = MimeMultipart()
+            val content = mailInfo.content
+            if (!content.isNullOrEmpty()) {
+                val textPart: BodyPart = MimeBodyPart()
+                textPart.setText(content)
+                mainPart.addBodyPart(textPart)
+            }
             val file = mailInfo.attachFile!!
             if (!file.exists()) {
                 ToastUtils.showShort("需要导出的表格不存在，请重试")
