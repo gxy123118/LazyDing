@@ -10,17 +10,24 @@ class BaseAccessibilityService: AccessibilityApi() {
         get() = true
     companion object {
         private const val TAG = "BaseAccessibilityService"
+
+        //供其他组件调用 takeScreenshot 等无障碍能力
+        @JvmStatic
+        var instance: BaseAccessibilityService? = null
+            private set
     }
 
     override fun onCreate() {
         //must set
         baseService = this
+        instance = this
         super.onCreate()
     }
 
     override fun onDestroy() {
         //must set
         baseService = null
+        instance = null
         super.onDestroy()
     }
 
