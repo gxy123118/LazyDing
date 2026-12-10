@@ -2,25 +2,18 @@ package com.gxy.bingtalk.utils;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Build;
-import android.os.CountDownTimer;
-import android.os.Environment;
-import android.os.PowerManager;
 import android.util.Log;
 
 import androidx.appcompat.app.AlertDialog;
 
-import com.blankj.utilcode.util.ActivityUtils;
 import com.gxy.bingtalk.R;
 
 import java.io.BufferedReader;
@@ -100,69 +93,17 @@ public class Utils {
      * 打开指定包名的apk
      *
      * @param packageName 应用包名
+     * @return 是否成功发起启动
      */
-
-    public static void openDingDing(String packageName) {
-        wakeUpAndUnlock();
-        Log.d(TAG, "openDingDing: 已亮屏，1s后启动钉钉");
-        new CountDownTimer(1000, 1000) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-
-            }
-
-            @Override
-            public void onFinish() {
-                startPackageLauncherIntent(packageName);
-            }
-        }.start();
-    }
-
-    public static void startPackageLauncherIntent(String packageName) {
-        PackageManager packageManager = mContext.getPackageManager();
-        Intent resolveIntent = new Intent(Intent.ACTION_MAIN, null);
-        resolveIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-        resolveIntent.setPackage(packageName);
-        List<ResolveInfo> apps = packageManager.queryIntentActivities(resolveIntent, 0);
-        ResolveInfo resolveInfo = apps.iterator().next();
-        if (resolveInfo != null) {
-            String className = resolveInfo.activityInfo.name;
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ComponentName cn = new ComponentName(packageName, className);
-            intent.setComponent(cn);
-            mContext.startActivity(intent);
+    public static boolean startPackageLauncherIntent(String packageName) {
+        Intent intent = mContext.getPackageManager().getLaunchIntentForPackage(packageName);
+        if (intent == null) {
+            Log.e(TAG, "未找到可启动的应用: " + packageName);
+            return false;
         }
-    }
-
-    /**
-     * 唤醒屏幕并解锁
-     */
-    public static void wakeUpAndUnlock() {
-        Log.d(TAG, "wakeUpAndUnlock: 亮屏解锁");
-        PowerManager powerManager = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
-        boolean screenOn = powerManager.isInteractive();
-        if (!screenOn) {
-            //唤醒屏幕
-            PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.ACQUIRE_CAUSES_WAKEUP
-                    | PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "autoDing:bright");
-            wakeLock.acquire(10000);
-            wakeLock.release();
-        }
-        //解锁屏幕
-        KeyguardManager keyguardManager = (KeyguardManager) mContext.getSystemService(Context.KEYGUARD_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O){
-            keyguardManager.requestDismissKeyguard(ActivityUtils.getTopActivity(), new KeyguardManager.KeyguardDismissCallback() {
-                @Override
-                public void onDismissError() {
-                    super.onDismissError();
-                }
-            });
-        }else {
-            KeyguardManager.KeyguardLock keyguardLock = keyguardManager.newKeyguardLock("unLock");
-            keyguardLock.disableKeyguard();
-        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        mContext.startActivity(intent);
+        return true;
     }
 
     /**
