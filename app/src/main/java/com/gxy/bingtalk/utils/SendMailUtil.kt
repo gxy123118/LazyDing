@@ -9,6 +9,10 @@ object SendMailUtil {
     fun send(
         toAddress: String?, emailMessage: String
     ) {
+        if (toAddress.isNullOrEmpty()) {
+            ToastUtils.showLong("未配置收件邮箱，请到设置-邮件配置中填写")
+            return
+        }
         val senderEmail = CacheDiskUtils.getInstance().getString("senderEmail", "")
         val senderAuth = CacheDiskUtils.getInstance().getString("senderAuth", "")
         if (senderEmail.isEmpty() || senderAuth.isEmpty()) {
@@ -16,16 +20,56 @@ object SendMailUtil {
             return
         }
         Thread {
-            MailSender().sendTextMail(
-                createMail(
-                    toAddress,
-                    emailMessage,
-                    senderEmail,
-                    senderAuth
+            try {
+                MailSender().sendTextMail(
+                    createMail(
+                        toAddress,
+                        emailMessage,
+                        senderEmail,
+                        senderAuth
+                    )
                 )
-            )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                ToastUtils.showLong("邮件发送失败：${e.message}")
+            }
         }
             .start()
+    }
+
+    /**
+     * 打卡结果邮件：有截图时作为附件一并发送，没有截图时退化为纯文本邮件
+     */
+    fun sendSignResult(toAddress: String?, emailMessage: String, screenshot: File?) {
+        if (toAddress.isNullOrEmpty()) {
+            ToastUtils.showLong("未配置收件邮箱，请到设置-邮件配置中填写")
+            return
+        }
+        val senderEmail = CacheDiskUtils.getInstance().getString("senderEmail", "")
+        val senderAuth = CacheDiskUtils.getInstance().getString("senderAuth", "")
+        if (senderEmail.isEmpty() || senderAuth.isEmpty()) {
+            ToastUtils.showLong("未配置发件邮箱，请到设置-邮件配置中填写自己的QQ邮箱和授权码")
+            return
+        }
+        Thread {
+            try {
+                if (screenshot != null && screenshot.exists()) {
+                    MailSender().sendAccessoryMail(
+                        createAttachMail(
+                            toAddress, screenshot, senderEmail, senderAuth,
+                            "自动打卡通知", emailMessage
+                        )
+                    )
+                } else {
+                    MailSender().sendTextMail(
+                        createMail(toAddress, emailMessage, senderEmail, senderAuth)
+                    )
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                ToastUtils.showLong("邮件发送失败：${e.message}")
+            }
+        }.start()
     }
 
     @JvmStatic
@@ -35,13 +79,26 @@ object SendMailUtil {
             ToastUtils.showLong("打卡记录不存在，请检查")
             return
         }
+        val senderEmail = CacheDiskUtils.getInstance().getString("senderEmail", "")
+        val senderAuth = CacheDiskUtils.getInstance().getString("senderAuth", "")
+        if (senderEmail.isEmpty() || senderAuth.isEmpty()) {
+            ToastUtils.showLong("未配置发件邮箱，请到设置-邮件配置中填写自己的QQ邮箱和授权码")
+            return
+        }
         Thread {
-            val isSendSuccess = MailSender().sendAccessoryMail(
-                createAttachMail(
-                    toAddress,
-                    file
+            try {
+                MailSender().sendAccessoryMail(
+                    createAttachMail(
+                        toAddress,
+                        file,
+                        senderEmail,
+                        senderAuth
+                    )
                 )
-            )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                ToastUtils.showLong("邮件发送失败：${e.message}")
+            }
         }.start()
     }
 
@@ -73,7 +130,9 @@ object SendMailUtil {
         toAddress: String,
         file: File,
         senderEmail: String = "",
-        senderAuth: String = ""
+        senderAuth: String = "",
+        subject: String = "打卡记录",
+        content: String = ""
     ): MailInfo {
         val mailInfo = MailInfo()
         mailInfo.mailServerHost = "smtp.qq.com" //发送方邮箱服务器
@@ -83,7 +142,8 @@ object SendMailUtil {
         mailInfo.password = senderAuth //邮箱授权码，不是密码
         mailInfo.toAddress = toAddress // 接收者邮箱
         mailInfo.fromAddress = senderEmail // 发送者邮箱
-        mailInfo.subject = "打卡记录" // 邮件主题
+        mailInfo.subject = subject // 邮件主题
+        mailInfo.content = content // 邮件文本
         mailInfo.attachFile = file
         return mailInfo
     }
