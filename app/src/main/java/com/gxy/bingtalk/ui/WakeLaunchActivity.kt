@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
+import com.gxy.bingtalk.actions.AttendanceNavigator
 import com.gxy.bingtalk.utils.Constant
 import com.gxy.bingtalk.utils.Utils
 
@@ -61,10 +62,18 @@ class WakeLaunchActivity : Activity() {
         if (launched) return
         launched = true
         val action = intent?.getStringExtra(EXTRA_ACTION)
+        val alarmType = intent?.getStringExtra(EXTRA_ALARM_TYPE)
         try {
             if (action.isNullOrEmpty()) {
                 if (!Utils.startPackageLauncherIntent(Constant.DINGDING)) {
                     Log.e(TAG, "未安装钉钉，无法启动")
+                } else {
+                    val punch = when (alarmType) {
+                        "am" -> AttendanceNavigator.PUNCH_AM
+                        "pm" -> AttendanceNavigator.PUNCH_PM
+                        else -> null
+                    }
+                    AttendanceNavigator.triggerIfNeeded(punch)
                 }
             } else {
                 startActivity(Intent(this, MainActivity::class.java).apply {
@@ -82,5 +91,6 @@ class WakeLaunchActivity : Activity() {
     companion object {
         private const val TAG = "WakeLaunchActivity"
         const val EXTRA_ACTION = "wake_action"
+        const val EXTRA_ALARM_TYPE = "alarm_type"
     }
 }
