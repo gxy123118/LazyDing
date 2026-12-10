@@ -9,19 +9,17 @@ import com.drake.channel.sendEvent
 import com.gxy.bingtalk.BaseApplication
 import com.gxy.bingtalk.bean.HistoryRecordBean
 import com.gxy.bingtalk.greendao.HistoryRecordBeanDao
-import com.gxy.bingtalk.ui.fragment.SettingsFragment
+import com.gxy.bingtalk.utils.ScreenCapture
+import com.gxy.bingtalk.utils.SendMailUtil
 import com.gxy.bingtalk.utils.TimeOrDateUtil
+import com.gxy.bingtalk.utils.Utils
 import java.util.*
 
 class NotificationMonitorService : NotificationListenerService() {
-    private var recordBeanDao: HistoryRecordBeanDao? = null
 
-    /**
-     * 有可用的并且和通知管理器连接成功时回调
-     */
-    override fun onListenerConnected() {
-        recordBeanDao = BaseApplication.daoSession?.historyRecordBeanDao
-    }
+    // 进程被重建后 onListenerConnected 可能晚于通知到达，这里每次按需获取
+    private val recordBeanDao: HistoryRecordBeanDao?
+        get() = BaseApplication.daoSession?.historyRecordBeanDao
 
     /**
      * 当有新通知到来时会回调
@@ -42,16 +40,16 @@ class NotificationMonitorService : NotificationListenerService() {
                 bean.uuid = UUID.randomUUID().toString()
                 bean.date = TimeOrDateUtil.timestampToDate(System.currentTimeMillis())
                 bean.message = notificationText
-                recordBeanDao!!.save(bean)
-                //通知发送邮件和更新界面
+                recordBeanDao?.save(bean)
+                //通知更新界面
                 sendEvent(notificationText)
-            }
-        }else if(packageName == "com.gxy.bingtalk"){
-            if (notificationText == null || notificationText == "") {
-                return
-            }
-            if(notificationText.contains("")){
-
+                //抓取打卡成功瞬间的屏幕并连同打卡结果一起邮件通知
+                val emailAddress = Utils.readEmailAddress()
+                ScreenCapture.capture(
+                    applicationContext, "sign_${System.currentTimeMillis()}.jpg"
+                ) { screenshot ->
+                    SendMailUtil.sendSignResult(emailAddress, notificationText, screenshot)
+                }
             }
         }
     }
