@@ -1,21 +1,17 @@
 package com.gxy.bingtalk.service
 
-import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.Build
-import android.os.PowerManager
 import android.util.Log
 import cn.jpush.android.api.CustomMessage
 import cn.jpush.android.api.JPushInterface
 import cn.jpush.android.service.JPushMessageService
-import com.blankj.utilcode.util.ActivityUtils
 import com.blankj.utilcode.util.AppUtils
 import com.blankj.utilcode.util.CacheDiskUtils
 import com.blankj.utilcode.util.DeviceUtils
 import com.blankj.utilcode.util.ScreenUtils
-import com.blankj.utilcode.util.ToastUtils
 import com.gxy.bingtalk.AndroidxBaseActivity
 import com.gxy.bingtalk.bean.BodyMsg
 import com.gxy.bingtalk.bean.PushAudience
@@ -23,32 +19,24 @@ import com.gxy.bingtalk.bean.PushMessage
 import com.gxy.bingtalk.net.RetrofitManager
 import com.gxy.bingtalk.net.api.PushApi
 import com.gxy.bingtalk.ui.MainActivity
+import com.gxy.bingtalk.ui.WakeLaunchActivity
 import com.gxy.bingtalk.utils.SendMailUtil
 import com.gxy.bingtalk.utils.Utils
 import com.gxy.bingtalk.utils.launchWithExpHandler
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class PushCoreService : JPushMessageService() {
     override fun onMessage(context: Context, customMessage: CustomMessage) {
         Log.d(TAG, customMessage.message)
-        val intent = Intent(context, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val senderRegId = customMessage.title
         if (MSG_MAIL_CHECK == customMessage.message) {
-            wakeAndLaunch {
-                intent.putExtra(MainActivity.EXTRA_ACTION, MainActivity.ACTION_SEND_MAIL)
-                context.startActivity(intent)
-            }
+            wakeAndLaunch(context, MainActivity.ACTION_SEND_MAIL)
             reply(senderRegId)
         } else if (MSG_SIGN == customMessage.message) {
-            wakeAndLaunch {
-                intent.putExtra(MainActivity.EXTRA_ACTION, MainActivity.ACTION_LAUNCH_DING)
-                context.startActivity(intent)
-            }
-        } else if (MSG_STATUS_REPORT == customMessage.message){
+            wakeAndLaunch(context, MainActivity.ACTION_LAUNCH_DING)
+        } else if (MSG_STATUS_REPORT == customMessage.message) {
             val emailAddress = Utils.readEmailAddress()
             val manager = context.getSystemService(AndroidxBaseActivity.BATTERY_SERVICE) as BatteryManager
             val charging = manager.isCharging
@@ -61,93 +49,39 @@ class PushCoreService : JPushMessageService() {
             val appInfo = AppUtils.getAppInfo()
             val message = "注册ID: $regId ${if (screenLock) "是" else "未"}锁屏 " +
                     "当前${if (charging) "正在" else "未"}充电： 当前电量百分比：$curBattery %," +
-                    "安卓版本:${androidAPI}, 厂商:${manufacturer},型号：${model}, 应用版本${appInfo.versionName}"
+                    "安卓版本:${androidAPI}, 厂商:${manufacturer},型号：$model, 应用版本${appInfo.versionName}"
             SendMailUtil.send(emailAddress, message)
-        } else if (MSG_SCREEN_SHOT == customMessage.message){
-            wakeAndLaunch {
-                intent.putExtra(MainActivity.EXTRA_ACTION, MainActivity.ACTION_SCREENSHOT)
-                context.startActivity(intent)
-            }
-        } else if (MSG_SLEEP == customMessage.message){
+        } else if (MSG_SCREEN_SHOT == customMessage.message) {
+            wakeAndLaunch(context, MainActivity.ACTION_SCREENSHOT)
+        } else if (MSG_SLEEP == customMessage.message) {
             val ifLock = ScreenUtils.isScreenLock()
-            if (ifLock.not()){
+            if (ifLock.not()) {
                 //TODO turn off screen
             }
-        } else if (MSG_MANUAL_SIGN == customMessage.message){
-            wakeAndLaunch {
-                intent.putExtra(MainActivity.EXTRA_ACTION, MainActivity.ACTION_MANUAL_SIGN)
-                context.startActivity(intent)
-            }
+        } else if (MSG_MANUAL_SIGN == customMessage.message) {
+            wakeAndLaunch(context, MainActivity.ACTION_MANUAL_SIGN)
         }
         super.onMessage(context, customMessage)
     }
 
     /**
-     * 亮屏 + 解锁 + 执行动作（组合流程，确保屏幕亮起后再操作）
+     * 拉起解锁界面，由 WakeLaunchActivity 负责亮屏、解除锁屏后再执行对应动作
      */
-    private fun wakeAndLaunch(action: () -> Unit) {
-        wakePhone(applicationContext)
-        launchWithExpHandler {
-            delay(1000) // 等待屏幕完全亮起
-            unlockPhone(applicationContext, action)
-        }
-    }
-
-    private fun unlockPhone(context: Context, callback: (() -> Unit)) {
-        val keyGuardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-        if (keyGuardManager.isKeyguardLocked) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Log.d("unlock", "8.0+ version dismiss function")
-                // 在回调中获取 topActivity（确保在主线程执行）
-                val topActivity = ActivityUtils.getTopActivity()
-                keyGuardManager.requestDismissKeyguard(topActivity, object : KeyguardManager.KeyguardDismissCallback() {
-                    override fun onDismissSucceeded() {
-                        Log.d("unlock", "success")
-                        callback.invoke()
-                    }
-
-                    override fun onDismissError() {
-                        Log.d("unlock", "error")
-                        ToastUtils.showShort("解锁错误")
-                        val emailAddress = Utils.readEmailAddress()
-                        SendMailUtil.send(emailAddress, "解锁手机异常，可能手机未设置锁屏显示，导致手机收到了消息但无法正常唤醒手机锁屏")
-                    }
-
-                    override fun onDismissCancelled() {
-                        Log.d("unlock", "cancelled")
-                        ToastUtils.showShort("解锁取消")
-                    }
-                })
-            } else {
-                Log.d("unlock", "old version dismiss function")
-                keyGuardManager.newKeyguardLock("dismiss").disableKeyguard()
-                callback.invoke()
-            }
-        } else {
-            callback.invoke()
-        }
-    }
-
-    /**
-     * 唤醒屏幕（使用 FULL_WAKE_LOCK + ACQUIRE_CAUSES_WAKELOCK 强制亮屏）
-     */
-    @Suppress("DEPRECATION")
-    private fun wakePhone(context: Context) {
-        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (!powerManager.isInteractive) {
-            Log.d(TAG, "screen off, now waking up phone")
-            val wakeLock = powerManager.newWakeLock(
-                PowerManager.FULL_WAKE_LOCK or 0x10000000, // ACQUIRE_CAUSES_WAKELOCK
-                "autoDing:screenWake"
-            )
-            wakeLock.acquire(15000)
+    private fun wakeAndLaunch(context: Context, action: String) {
+        try {
+            context.startActivity(Intent(context, WakeLaunchActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                putExtra(WakeLaunchActivity.EXTRA_ACTION, action)
+            })
+        } catch (e: Exception) {
+            Log.e(TAG, "拉起解锁界面失败，请检查悬浮窗权限", e)
         }
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    private fun reply(targetRegId:String){
+    private fun reply(targetRegId: String) {
         launchWithExpHandler {
-            withContext(Dispatchers.IO){
+            withContext(Dispatchers.IO) {
                 val api = RetrofitManager.retrofitClient.create(PushApi::class.java)
                 val pushMessage = PushMessage()
                 pushMessage.audience = PushAudience().apply {
