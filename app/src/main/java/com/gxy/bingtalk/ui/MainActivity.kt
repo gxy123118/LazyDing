@@ -14,6 +14,7 @@ import com.blankj.utilcode.util.TimeUtils
 import com.gyf.immersionbar.ImmersionBar
 import com.gxy.bingtalk.AndroidxBaseActivity
 import com.gxy.bingtalk.R
+import com.gxy.bingtalk.actions.AttendanceNavigator
 import com.gxy.bingtalk.actions.DingSignAction
 import com.gxy.bingtalk.adapter.FragAdapter
 import com.gxy.bingtalk.databinding.ActivityMainBinding
@@ -75,6 +76,7 @@ class MainActivity : AndroidxBaseActivity<ActivityMainBinding?>() {
                 viewBinding!!.root.postDelayed({
                     Log.d("action", "trying to launch dingding")
                     startActivity(IntentUtils.getLaunchAppIntent(Constant.DINGDING))
+                    AttendanceNavigator.triggerIfNeeded()
                 }, 2000)
             } catch (e: Exception) {
                 e.printStackTrace()
