@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView.OnItemClickListener
 import android.widget.ListView
 import android.widget.PopupWindow
+import com.blankj.utilcode.util.SizeUtils
 import com.gxy.bingtalk.R
 
 /**
@@ -21,7 +22,7 @@ class EasyPopupWindow(private val mContext: Context, private val itemList: List<
     private var mClickListener: PopupWindowClickListener? = null
 
     init {
-        width = 400
+        width = SizeUtils.dp2px(180f)
         height = ViewGroup.LayoutParams.WRAP_CONTENT
         isOutsideTouchable = true
         isFocusable = true
