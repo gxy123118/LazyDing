@@ -17,8 +17,8 @@ android {
         applicationId "com.gxy.bingtalk"
         minSdkVersion 23
         targetSdkVersion 33
-        versionCode 18
-        versionName "1.1.8"
+        versionCode 20
+        versionName "1.1.10"
         ndk {
             //选择要添加的对应 cpu 类型的 .so 库。
             abiFilters 'armeabi', 'armeabi-v7a', 'arm64-v8a'

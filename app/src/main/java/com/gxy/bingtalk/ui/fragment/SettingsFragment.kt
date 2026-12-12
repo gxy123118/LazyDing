@@ -68,7 +68,13 @@ class SettingsFragment : AndroidxBaseFragment<FragmentSettingsBinding?>(), View.
         if (isNotificationEnable) {
             startNotificationMonitorService()
         }
-        viewBinding!!.tvRegValue.text = JPushInterface.getRegistrationID(context)
+        val regId = JPushInterface.getRegistrationID(context)
+        viewBinding!!.tvRegValue.text = when {
+            !regId.isNullOrEmpty() -> regId
+            // 没填极光凭证时说明"用不到"，避免空卡片让人以为配置出错
+            BuildConfig.JPUSH_APPKEY.isEmpty() -> "未配置推送（仅定时打卡不需要）"
+            else -> regId
+        }
         viewBinding!!.btnCopy.setOnClickListener(this)
         viewBinding!!.btnTestLaunchDing.setOnClickListener(this)
         viewBinding!!.emailLayout.setOnClickListener(this)

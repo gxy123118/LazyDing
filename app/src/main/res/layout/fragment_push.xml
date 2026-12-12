@@ -21,8 +21,22 @@
 
         <TextView
             style="@style/TopBarTitle"
-            android:text="推送设置" />
+            android:text="远程控制" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvPushIntro"
+        style="@style/TextCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:lineSpacingExtra="3dp"
+        android:text="兜底功能：每天定时打卡不需要这里。只有想临时补一次卡、查看打卡机状态或截屏时，才填入打卡机的注册 ID 下发指令。"
+        app:layout_constraintTop_toBottomOf="@id/clHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilTargetRegId"
@@ -30,8 +44,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:hint="输入推送目标的注册id"
-        app:layout_constraintTop_toBottomOf="@id/clHeader">
+        android:hint="输入打卡机的注册 ID"
+        app:layout_constraintTop_toBottomOf="@id/tvPushIntro">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etTargetRegId"
@@ -48,7 +62,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:backgroundTint="@color/signal"
-        android:text="推送打开钉钉指令"
+        android:text="远程打开钉钉并打卡"
         android:textColor="@color/onSignal"
         app:cornerRadius="12dp"
         app:layout_constraintTop_toBottomOf="@id/tilTargetRegId" />
@@ -61,7 +75,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:text="推送检查指令(会点亮屏幕)"
+        android:text="检查打卡机应用是否存活（会亮屏）"
         app:cornerRadius="8dp"
         app:layout_constraintTop_toBottomOf="@id/btnPush" />
 
@@ -73,7 +87,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:text="推送获取手机电量状态指令(不会亮屏)"
+        android:text="获取打卡机电量状态（不会亮屏）"
         app:cornerRadius="8dp"
         app:layout_constraintTop_toBottomOf="@id/btnCheck" />
 
@@ -85,7 +99,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:text="推送截屏指令(会亮屏)"
+        android:text="远程截屏（会亮屏）"
         app:cornerRadius="8dp"
         app:layout_constraintTop_toBottomOf="@id/btnStatus" />
 
@@ -109,7 +123,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
-        android:text="推送辅助手动打卡指令"
+        android:text="远程模拟手动打卡"
         android:textColor="@color/colorWarning"
         app:cornerRadius="8dp"
         app:layout_constraintTop_toBottomOf="@id/tvTest"

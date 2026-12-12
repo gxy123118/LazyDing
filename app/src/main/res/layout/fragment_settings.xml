@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginBottom="8dp"
-            android:text="账号与推送" />
+            android:text="邮箱与远程控制" />
 
         <com.google.android.material.card.MaterialCardView style="@style/CardPanel">
 
@@ -65,7 +65,7 @@
 
                     <ImageView
                         style="@style/RowIcon"
-                        android:contentDescription="发送推送"
+                        android:contentDescription="远程控制"
                         android:src="@drawable/ic_send" />
 
                     <TextView
@@ -73,7 +73,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="发送推送" />
+                        android:text="远程控制（可选）" />
 
                     <TextView
                         android:id="@+id/pushTextView"
@@ -303,7 +303,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:lineSpacingExtra="3dp"
-                    android:text="你的推送注册 ID，在指令手机的推送界面填它来定向下发指令" />
+                    android:text="本机注册 ID（仅兜底远程控制用）：把它填到第二台手机的「远程控制」页，即可在任意地点手动下发打卡指令" />
 
                 <TextView
                     android:id="@+id/tvRegValue"
