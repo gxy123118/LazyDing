@@ -320,32 +320,34 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCopy"
                         style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:maxLines="1"
                         android:text="复制"
                         android:textColor="@color/textPrimary"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_copy"
+                        app:iconGravity="textStart"
                         app:iconTint="@color/textSecondary"
                         app:strokeColor="@color/outline" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTestLaunchDing"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
+                        android:layout_marginTop="8dp"
+                        android:maxLines="1"
                         android:text="测试打开钉钉"
                         android:textColor="@color/onSignal"
                         app:backgroundTint="@color/signal"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_open_in_new"
+                        app:iconGravity="textStart"
                         app:iconTint="@color/onSignal" />
                 </LinearLayout>
             </LinearLayout>
