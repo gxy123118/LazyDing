@@ -89,6 +89,8 @@ APK 生成在 `app/build/outputs/apk/release/app-release.apk`，装到打卡机�
 
 脚本会自己找到 JDK 和 Android SDK（找不到会提示装什么），然后跑 `assembleRelease`，最后打印 APK 路径和大小。**默认模式不需要任何配置**，打出来的包只含定时打卡功能。
 
+> 如果提示 `Permission denied`（克隆下来可能没有执行权限），先 `chmod +x build.sh`，或者直接 `bash build.sh`。
+
 想让第二台手机能远程兜底控制，加上 `--with-push`：
 
 ```bash
