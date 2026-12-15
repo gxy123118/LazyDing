@@ -75,12 +75,14 @@ object AlarmScheduler {
      */
     suspend fun scheduleNextWorkday(context: Context, type: String, baseTimeMillis: Long): Boolean =
         withContext(Dispatchers.IO) {
-            val base = Calendar.getInstance().apply { timeInMillis = baseTimeMillis }
+            val base = Calendar.getInstance(TimeOrDateUtil.BEIJING).apply { timeInMillis = baseTimeMillis }
             val nextWorkday = try {
                 val api = RetrofitManager.workdayClient.create(WorkDayApi::class.java)
                 val dateStr = api.getNextWorkday().workday?.date
-                if (dateStr.isNullOrEmpty()) null else Calendar.getInstance().apply {
-                    time = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).parse(dateStr)!!
+                if (dateStr.isNullOrEmpty()) null else Calendar.getInstance(TimeOrDateUtil.BEIJING).apply {
+                    time = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).apply {
+                        timeZone = TimeOrDateUtil.BEIJING
+                    }.parse(dateStr)!!
                     set(Calendar.HOUR_OF_DAY, base.get(Calendar.HOUR_OF_DAY))
                     set(Calendar.MINUTE, base.get(Calendar.MINUTE))
                     set(Calendar.SECOND, base.get(Calendar.SECOND))
@@ -89,7 +91,7 @@ object AlarmScheduler {
                 Log.e(TAG, "查询下一工作日失败，退化为次日同一时间", e)
                 null
             }
-            val target = nextWorkday ?: Calendar.getInstance().apply {
+            val target = nextWorkday ?: Calendar.getInstance(TimeOrDateUtil.BEIJING).apply {
                 timeInMillis = baseTimeMillis
                 add(Calendar.DAY_OF_YEAR, 1)
             }
