@@ -5,30 +5,35 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object TimeOrDateUtil {
-    private var dateFormat: SimpleDateFormat? = null
+    /** 统一按北京时间显示与计算，与设备时区无关 */
+    val BEIJING: TimeZone = TimeZone.getTimeZone("Asia/Shanghai")
+
+    private fun format(pattern: String, millis: Long): String =
+        SimpleDateFormat(pattern, Locale.CHINA).apply { timeZone = BEIJING }.format(Date(millis))
 
     /**
      * 时间戳转日期
      */
-    fun rTimestampToDate(millSeconds: Long): String {
-        dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
-        return dateFormat!!.format(Date(millSeconds))
-    }
+    fun rTimestampToDate(millSeconds: Long): String = format("yyyy-MM-dd", millSeconds)
 
     /**
-     * 时间戳转时间
+     * 时间戳转时间（北京时间）
      */
-    fun timestampToTime(millSeconds: Long): String {
-        dateFormat = SimpleDateFormat("HH:mm:ss", Locale.CHINA)
-        return dateFormat!!.format(Date(millSeconds))
-    }
+    fun timestampToTime(millSeconds: Long): String = format("HH:mm:ss", millSeconds)
 
     /**
-     * 时间戳转详细日期时间
+     * 时间戳转详细日期时间（北京时间）
      */
-    fun timestampToDate(millSeconds: Long): String {
-        dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA)
-        return dateFormat!!.format(Date(millSeconds))
+    fun timestampToDate(millSeconds: Long): String = format("yyyy-MM-dd HH:mm:ss", millSeconds)
+
+    /**
+     * 把时长格式化成 HH:mm:ss，与时区无关
+     */
+    fun formatDuration(millis: Long): String {
+        val total = millis.coerceAtLeast(0) / 1000
+        return String.format(
+            Locale.CHINA, "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60
+        )
     }
 
     /**
