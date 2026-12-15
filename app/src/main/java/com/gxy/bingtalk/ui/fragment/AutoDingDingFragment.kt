@@ -3,27 +3,28 @@ package com.gxy.bingtalk.ui.fragment
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import com.afollestad.materialdialogs.MaterialDialog
 import com.blankj.utilcode.util.ToastUtils
 import com.drake.channel.receiveEvent
-import com.google.android.material.datepicker.CalendarConstraints
-import com.google.android.material.datepicker.DateValidatorPointForward
-import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.timepicker.MaterialTimePicker
-import com.google.android.material.timepicker.TimeFormat
 import com.gxy.bingtalk.AndroidxBaseFragment
 import com.gxy.bingtalk.R
 import com.gxy.bingtalk.databinding.FragmentDayBinding
 import com.gxy.bingtalk.ui.WelcomeActivity
 import com.gxy.bingtalk.utils.AlarmScheduler
-import com.gxy.bingtalk.utils.Constant
 import com.gxy.bingtalk.utils.PermissionChecker
 import com.gxy.bingtalk.utils.PermissionGuide
 import com.gxy.bingtalk.utils.TimeOrDateUtil
 import java.util.Calendar
-import java.util.TimeZone
+import java.util.Locale
 import java.util.Timer
 import java.util.TimerTask
 
@@ -115,10 +116,10 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
         val id = v.id
         if (id == R.id.startLayoutView) {
             //设置上班时间
-            pickDateTime { onDuty(it) }
+            pickDateTime("am", "上班打卡时间") { onDuty(it) }
         } else if (id == R.id.endLayoutView) {
             //设置下班时间
-            pickDateTime { offDuty(it) }
+            pickDateTime("pm", "下班打卡时间") { offDuty(it) }
         } else if (id == R.id.endAmDuty) {
             if (amTargetTime > 0) {
                 AlarmScheduler.cancel(requireContext(), "am")
@@ -139,48 +140,143 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
     }
 
     /**
-     * 先选日期再选时间，范围是今天到五天后
+     * 单弹窗选日期 + 时间：日期是今天起 7 天的横排按钮，时间是两个数字输入框（24 小时制，北京时间）
+     * 默认带上次设定的时间；今天该时间已过则默认选明天
      */
-    private fun pickDateTime(onPicked: (Long) -> Unit) {
-        val todayUtc = MaterialDatePicker.todayInUtcMilliseconds()
-        val constraints = CalendarConstraints.Builder()
-            .setStart(todayUtc)
-            .setEnd(todayUtc + Constant.ONE_WEEK)
-            .setValidator(DateValidatorPointForward.now())
-            .build()
-        val datePicker = MaterialDatePicker.Builder.datePicker()
-            .setCalendarConstraints(constraints)
-            .setSelection(todayUtc)
-            .build()
-        datePicker.addOnPositiveButtonClickListener { utcDate ->
-            // MaterialDatePicker 返回的是 UTC 零点，需要换算成本地日期再拼时间
-            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcDate }
-            val local = Calendar.getInstance().apply {
-                set(
-                    utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH),
-                    get(Calendar.HOUR_OF_DAY), get(Calendar.MINUTE), 0
-                )
-                set(Calendar.MILLISECOND, 0)
-            }
-            // 默认给下一个整点，避免打开就是已经过去的时间
-            val defaultTime = Calendar.getInstance().apply {
+    private fun pickDateTime(type: String, title: String, onPicked: (Long) -> Unit) {
+        val view = layoutInflater.inflate(R.layout.dialog_datetime_picker, null)
+        val chipContainer = view.findViewById<LinearLayout>(R.id.dateChips)
+        val hourInput = view.findViewById<EditText>(R.id.hourInput)
+        val minuteInput = view.findViewById<EditText>(R.id.minuteInput)
+        val preview = view.findViewById<TextView>(R.id.preview)
+
+        val tz = TimeOrDateUtil.BEIJING
+        val nowCal = Calendar.getInstance(tz)
+
+        // 默认时间：上次设定的时间；没设过就给下一个整点
+        val saved = AlarmScheduler.getSavedTime(requireContext(), type)
+        val defaultTime = if (saved > 0) {
+            Calendar.getInstance(tz).apply { timeInMillis = saved }
+        } else {
+            (nowCal.clone() as Calendar).apply {
                 add(Calendar.HOUR_OF_DAY, 1)
                 set(Calendar.MINUTE, 0)
             }
-            val timePicker = MaterialTimePicker.Builder()
-                .setTimeFormat(TimeFormat.CLOCK_24H)
-                .setHour(defaultTime.get(Calendar.HOUR_OF_DAY))
-                .setMinute(defaultTime.get(Calendar.MINUTE))
-                .build()
-            timePicker.addOnPositiveButtonClickListener {
-                local.set(Calendar.HOUR_OF_DAY, timePicker.hour)
-                local.set(Calendar.MINUTE, timePicker.minute)
-                onPicked(local.timeInMillis)
-            }
-            timePicker.show(childFragmentManager, "time_picker")
         }
-        datePicker.show(childFragmentManager, "date_picker")
+        val defaultHour = defaultTime.get(Calendar.HOUR_OF_DAY)
+        val defaultMinute = defaultTime.get(Calendar.MINUTE)
+        hourInput.setText(String.format(Locale.CHINA, "%02d", defaultHour))
+        minuteInput.setText(String.format(Locale.CHINA, "%02d", defaultMinute))
+
+        val days = (0 until 7).map { offset ->
+            (nowCal.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, offset)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+        }
+        // 今天这个点还没过就选今天，否则选明天
+        val todayTarget = (days[0].clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, defaultHour)
+            set(Calendar.MINUTE, defaultMinute)
+        }
+        var selected = if (todayTarget.timeInMillis > System.currentTimeMillis()) 0 else 1
+        val chips = mutableListOf<TextView>()
+
+        fun updateChips() {
+            chips.forEachIndexed { index, chip ->
+                val on = index == selected
+                chip.isSelected = on
+                chip.setTextColor(requireContext().getColor(if (on) R.color.onSignal else R.color.textPrimary))
+            }
+        }
+
+        fun targetTime(): Long? {
+            val h = hourInput.text.toString().toIntOrNull()
+            val m = minuteInput.text.toString().toIntOrNull()
+            if (h == null || m == null || h !in 0..23 || m !in 0..59) return null
+            return (days[selected].clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, h)
+                set(Calendar.MINUTE, m)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+        }
+
+        fun updatePreview() {
+            val target = targetTime()
+            preview.text = if (target == null) {
+                "请输入 00:00 ~ 23:59 的时间"
+            } else {
+                "${TimeOrDateUtil.timestampToDate(target)}（北京时间）"
+            }
+        }
+
+        days.forEachIndexed { index, cal ->
+            val dayName = when (index) {
+                0 -> "今天"
+                1 -> "明天"
+                2 -> "后天"
+                else -> "周" + "日一二三四五六"[cal.get(Calendar.DAY_OF_WEEK) - 1]
+            }
+            val date = String.format(
+                Locale.CHINA, "%d/%d", cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
+            )
+            val chip = TextView(requireContext()).apply {
+                text = "$dayName\n$date"
+                gravity = Gravity.CENTER
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setBackgroundResource(R.drawable.bg_chip)
+                setOnClickListener {
+                    selected = index
+                    updateChips()
+                    updatePreview()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+            chipContainer.addView(chip, lp)
+            chips.add(chip)
+        }
+        updateChips()
+        updatePreview()
+
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = updatePreview()
+        }
+        hourInput.addTextChangedListener(watcher)
+        minuteInput.addTextChangedListener(watcher)
+
+        val dialog = AlertDialog.Builder(requireActivity())
+            .setTitle(title)
+            .setView(view)
+            .setNegativeButton("取消", null)
+            .setPositiveButton("确定", null)
+            .create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val target = targetTime()
+            if (target == null) {
+                ToastUtils.showShort("请输入 00:00 ~ 23:59 的时间")
+                return@setOnClickListener
+            }
+            if (target <= System.currentTimeMillis()) {
+                ToastUtils.showShort("时间不能早于当前时间")
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            onPicked(target)
+        }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun onDuty(millSeconds: Long) {
         val deltaTime = TimeOrDateUtil.deltaTime(millSeconds / 1000)
@@ -271,19 +367,32 @@ class AutoDingDingFragment : AndroidxBaseFragment<FragmentDayBinding?>(), View.O
         if (amTargetTime > 0) {
             val remaining = (amTargetTime - now) / 1000
             if (remaining > 0) {
-                viewBinding?.startTimeView?.text = TimeOrDateUtil.timestampToTime(remaining * 1000)
+                viewBinding?.startTimeView?.text = TimeOrDateUtil.formatDuration(remaining * 1000)
             } else {
-                viewBinding?.startTimeView?.text = "--"
-                amTargetTime = 0
+                // 到点后闹钟会自动续期到下一个工作日，读续期后的时间继续显示
+                val next = context?.let { AlarmScheduler.getSavedTime(it, "am") } ?: 0L
+                if (next > now) {
+                    amTargetTime = next
+                    viewBinding?.amTime?.text = TimeOrDateUtil.timestampToTime(next)
+                } else {
+                    viewBinding?.startTimeView?.text = "--"
+                    amTargetTime = 0
+                }
             }
         }
         if (pmTargetTime > 0) {
             val remaining = (pmTargetTime - now) / 1000
             if (remaining > 0) {
-                viewBinding?.endTimeView?.text = TimeOrDateUtil.timestampToTime(remaining * 1000)
+                viewBinding?.endTimeView?.text = TimeOrDateUtil.formatDuration(remaining * 1000)
             } else {
-                viewBinding?.endTimeView?.text = "--"
-                pmTargetTime = 0
+                val next = context?.let { AlarmScheduler.getSavedTime(it, "pm") } ?: 0L
+                if (next > now) {
+                    pmTargetTime = next
+                    viewBinding?.pmTime?.text = TimeOrDateUtil.timestampToTime(next)
+                } else {
+                    viewBinding?.endTimeView?.text = "--"
+                    pmTargetTime = 0
+                }
             }
         }
         refreshStatus()
